@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePathname, useRouter } from 'next/navigation';
 import { api } from '../lib/api';
+import { notify } from '../lib/notify';
 import { Icon, I } from '../lib/icons';
 import {
   getMacAssistPreview,
@@ -40,7 +41,6 @@ export function UpdateModal() {
   const router = useRouter();
   const [state, setState] = useState<ModalState>({ kind: 'hidden' });
   const [busy, setBusy] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
   const installedVersionRef = useRef('');
 
@@ -212,10 +212,9 @@ export function UpdateModal() {
   async function copyXattr(cmd: string) {
     try {
       await navigator.clipboard.writeText(cmd);
-      setToast('Command copied');
-      window.setTimeout(() => setToast(null), 2000);
+      notify('Command copied');
     } catch {
-      setToast('Could not copy');
+      notify('Could not copy');
     }
   }
 
@@ -371,14 +370,13 @@ export function UpdateModal() {
                 disabled={busy}
                 onClick={async () => {
                   if (isUpdateUiPreview()) {
-                    setToast('Preview only — install is mocked (no restart).');
-                    window.setTimeout(() => setToast(null), 2800);
+                    notify('Preview only — install is mocked (no restart).');
                     return;
                   }
                   setBusy(true);
                   const res = await api.installUpdate();
                   if (!res.ok) {
-                    setToast(res.error || 'Install failed');
+                    notify(res.error || 'Install failed');
                     setBusy(false);
                   }
                 }}
@@ -392,8 +390,7 @@ export function UpdateModal() {
                 className="upd-btn upd-btn--primary"
                 onClick={() => {
                   if (isUpdateUiPreview()) {
-                    setToast('Preview only — DMG open is mocked.');
-                    window.setTimeout(() => setToast(null), 2800);
+                    notify('Preview only — DMG open is mocked.');
                     return;
                   }
                   void api.openExternal(macDmg);
@@ -418,13 +415,6 @@ export function UpdateModal() {
           </div>
         </div>
       </div>
-
-      {toast ? (
-        <div className="toast" role="status">
-          <Icon icon={I.toastCheck} width={16} />
-          {toast}
-        </div>
-      ) : null}
     </>
   );
 

@@ -10,6 +10,7 @@ import ActionCast from '../components/spider/ActionCast';
 import { UpdateModal } from '../components/UpdateModal';
 import { GlobalActionRouter } from '../components/GlobalActionRouter';
 import { DialogProvider } from '../components/DialogProvider';
+import { AppToaster } from '../components/AppToaster';
 import BrandMark from '../components/BrandMark';
 import Link from 'next/link';
 import { useEffect } from 'react';
@@ -42,6 +43,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         }
       })
       .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const syncHidden = () => {
+      document.documentElement.classList.toggle('db-window-hidden', document.hidden);
+    };
+    syncHidden();
+    document.addEventListener('visibilitychange', syncHidden);
+    return () => document.removeEventListener('visibilitychange', syncHidden);
   }, []);
 
   return (
@@ -103,6 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ActionCast />
         <UpdateModal />
         <GlobalActionRouter />
+        <AppToaster />
         </DialogProvider>
       </body>
     </html>

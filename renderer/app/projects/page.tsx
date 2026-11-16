@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon, I } from '../../lib/icons';
 import { api } from '../../lib/api';
+import { notify } from '../../lib/notify';
 import SpideyLoader from '../../components/SpideyLoader';
 import { useDialog } from '../../components/DialogProvider';
 import { Input } from '../../components/ui/input';
@@ -13,7 +14,7 @@ export default function ProjectsPage() {
   const { confirm } = useDialog();
   const [projects, setProjects] = useState<ProjectMeta[]>([]);
   const [defaultProject, setDefaultProject] = useState('General');
-  const [toast, setToast] = useState<string | null>(null);
+
   const [showArchived, setShowArchived] = useState(false);
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<ProjectMeta | null>(null);
@@ -38,11 +39,6 @@ export default function ProjectsPage() {
       .finally(() => setLoaded(true));
   }, []);
 
-  function showToast(msg: string) {
-    setToast(msg);
-    window.setTimeout(() => setToast(null), 2400);
-  }
-
   function closeComposer() {
     setCreating(false);
     setEditing(null);
@@ -66,7 +62,7 @@ export default function ProjectsPage() {
 
   async function save() {
     if (!name.trim()) {
-      showToast('Enter a project name');
+      notify('Enter a project name');
       return;
     }
     setBusy(true);
@@ -74,7 +70,7 @@ export default function ProjectsPage() {
       if (creating) {
         const res = await api.upsertProject({ name: name.trim(), color, notes });
         setProjects(res.projects);
-        showToast('Project created');
+        notify('Project created');
       } else if (editing) {
         const res = await api.upsertProject({
           name: name.trim(),
@@ -83,11 +79,11 @@ export default function ProjectsPage() {
           renameFrom: editing.name,
         });
         setProjects(res.projects);
-        showToast('Project updated');
+        notify('Project updated');
       }
       closeComposer();
     } catch (err) {
-      showToast((err as Error).message);
+      notify((err as Error).message);
     } finally {
       setBusy(false);
     }
@@ -230,9 +226,17 @@ export default function ProjectsPage() {
                   >
                     <span className="pj-swatch" style={{ background: p.color }} aria-hidden />
                     <div className="pj-row-copy">
-                      <span className="pj-row-name" title={p.name}>
-                        {p.name}
-                      </span>
+                      <div className="pj-row-title">
+                        <span className="pj-row-name" title={p.name}>
+                          {p.name}
+                        </span>
+                        {isDefault ? (
+                          <span className="pj-badge pj-badge--default">Default</span>
+                        ) : null}
+                        {p.archived ? (
+                          <span className="pj-badge pj-badge--archived">Archived</span>
+                        ) : null}
+                      </div>
                       {note ? (
                         <span className="pj-row-notes" title={note}>
                           {note}
@@ -240,26 +244,31 @@ export default function ProjectsPage() {
                       ) : null}
                     </div>
                     <div className="pj-row-end">
-                      {isDefault ? (
-                        <span className="pj-badge pj-badge--default">Default</span>
-                      ) : p.archived ? (
-                        <span className="pj-badge pj-badge--archived">Archived</span>
-                      ) : null}
                       <div className="pj-row-actions" role="group" aria-label={`${p.name} actions`}>
-                        {!p.archived && !isDefault ? (
-                          <button
-                            type="button"
-                            className="pj-icon-btn"
-                            aria-label={`Make ${p.name} the default`}
-                            title="Make default"
-                            onClick={async () => {
-                              await api.saveSettings({ defaultProject: p.name });
-                              setDefaultProject(p.name);
-                              showToast(`${p.name} is now the default`);
-                            }}
-                          >
-                            <Icon icon={I.flag} width={16} />
-                          </button>
+                        {!p.archived ? (
+                          isDefault ? (
+                            <span
+                              className="pj-icon-btn pj-icon-btn--flag-active"
+                              aria-label={`${p.name} is the default`}
+                              title="Default project"
+                            >
+                              <Icon icon={I.flag} width={16} />
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              className="pj-icon-btn pj-icon-btn--flag"
+                              aria-label={`Make ${p.name} the default`}
+                              title="Make default"
+                              onClick={async () => {
+                                await api.saveSettings({ defaultProject: p.name });
+                                setDefaultProject(p.name);
+                                notify(`${p.name} is now the default`);
+                              }}
+                            >
+                              <Icon icon={I.flag} width={16} />
+                            </button>
+                          )
                         ) : null}
                         <button
                           type="button"
@@ -279,9 +288,9 @@ export default function ProjectsPage() {
                             try {
                               const res = await api.archiveProject(p.name, !p.archived);
                               setProjects(res.projects);
-                              showToast(p.archived ? 'Project restored' : 'Project archived');
+                              notify(p.archived ? 'Project restored' : 'Project archived');
                             } catch (err) {
-                              showToast((err as Error).message);
+                              notify((err as Error).message);
                             }
                           }}
                         >
@@ -304,9 +313,9 @@ export default function ProjectsPage() {
                             try {
                               const res = await api.deleteProject(p.name);
                               setProjects(res.projects);
-                              showToast('Project deleted');
+                              notify('Project deleted');
                             } catch (err) {
-                              showToast((err as Error).message);
+                              notify((err as Error).message);
                             }
                           }}
                         >
@@ -388,12 +397,6 @@ export default function ProjectsPage() {
         </>
       )}
 
-      {toast && (
-        <div className="toast" role="status">
-          <Icon icon={I.toastCheck} width={16} />
-          {toast}
-        </div>
-      )}
     </div>
   );
 }

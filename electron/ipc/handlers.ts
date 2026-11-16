@@ -426,6 +426,7 @@ export function registerIpc(deps: Deps) {
         raw: title,
         source: 'board',
       });
+      deps.rebuildTray?.();
       return { task, ...dayPayload(root, payload.date) };
     },
   );

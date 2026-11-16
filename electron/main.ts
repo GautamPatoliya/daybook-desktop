@@ -315,7 +315,21 @@ async function createWindow(mode?: string): Promise<BrowserWindow> {
   return mainWindow;
 }
 
-function resolveWorkingOnTitle(): string {
+/** Short-lived tray label cache — avoids double disk reads every menu rebuild. */
+let trayLabelCache: { at: number; working: string; progress: string } | null = null;
+let lastTrayMenuSig = '';
+
+function invalidateTrayLabelCache() {
+  trayLabelCache = null;
+}
+
+function trayLabels(): { working: string; progress: string } {
+  const now = Date.now();
+  if (trayLabelCache && now - trayLabelCache.at < 20_000) {
+    return { working: trayLabelCache.working, progress: trayLabelCache.progress };
+  }
+  let working = 'Nothing yet';
+  let progress = '-';
   try {
     const settings = readSettings(dataRoot);
     const date = todayDate(settings.timezone);
@@ -323,23 +337,14 @@ function resolveWorkingOnTitle(): string {
     const wip = store.tasks
       .filter((t) => t.status === 'wip')
       .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-    if (wip[0]) return wip[0].title;
+    if (wip[0]) working = wip[0].title;
+    const stats = statsOf(store.tasks);
+    progress = `${stats.done} done · ${stats.wip} active`;
   } catch {
     /* ignore */
   }
-  return 'Nothing yet';
-}
-
-function todayProgressLabel(): string {
-  try {
-    const settings = readSettings(dataRoot);
-    const date = todayDate(settings.timezone);
-    const store = readStore(dataRoot, date);
-    const stats = statsOf(store.tasks);
-    return `${stats.done} done · ${stats.wip} active`;
-  } catch {
-    return '-';
-  }
+  trayLabelCache = { at: now, working, progress };
+  return { working, progress };
 }
 
 function sendTrayAction(action: string, payload?: Record<string, unknown>) {
@@ -348,9 +353,13 @@ function sendTrayAction(action: string, payload?: Record<string, unknown>) {
   });
 }
 
-function rebuildTrayMenu() {
+function rebuildTrayMenu(force = false) {
   if (!tray) return;
-  const working = resolveWorkingOnTitle();
+  const { working, progress } = trayLabels();
+  const sig = `${working}|${progress}|${remindersPaused ? 1 : 0}`;
+  if (!force && sig === lastTrayMenuSig) return;
+  lastTrayMenuSig = sig;
+  tray.setToolTip(`Daybook — ${working.slice(0, 40)}`);
   tray.setContextMenu(
     Menu.buildFromTemplate([
       { label: 'Daybook', enabled: false },
@@ -366,12 +375,13 @@ function rebuildTrayMenu() {
         checked: remindersPaused,
         click: () => {
           remindersPaused = !remindersPaused;
-          rebuildTrayMenu();
+          invalidateTrayLabelCache();
+          rebuildTrayMenu(true);
         },
       },
       { type: 'separator' },
       { label: "Today's Progress", enabled: false },
-      { label: `  ${todayProgressLabel()}`, enabled: false },
+      { label: `  ${progress}`, enabled: false },
       { type: 'separator' },
       { label: 'Open Daybook', click: () => void focusMainWindow() },
       {
@@ -406,8 +416,11 @@ function setupTray() {
   tray.on('click', () => {
     if (process.platform === 'win32') void focusMainWindow();
   });
-  // Refresh working-on / progress periodically
-  setInterval(() => rebuildTrayMenu(), 60_000);
+  // Refresh working-on / progress periodically (skips rebuild when unchanged)
+  setInterval(() => {
+    invalidateTrayLabelCache();
+    rebuildTrayMenu();
+  }, 120_000);
 }
 
 /**
@@ -591,7 +604,10 @@ if (gotSingleInstanceLock) {
         rebuildTrayMenu();
       },
       getRemindersPaused: () => remindersPaused,
-      rebuildTray: () => rebuildTrayMenu(),
+      rebuildTray: () => {
+        invalidateTrayLabelCache();
+        rebuildTrayMenu(true);
+      },
     });
 
     // One-shot: adopt leftover engine packages after a failed verify (never on every status poll)

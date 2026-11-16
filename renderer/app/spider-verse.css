@@ -553,6 +553,8 @@
 [data-theme='spider-verse'] .an-panel,
 [data-theme='spider-verse'] .pj-hero,
 [data-theme='spider-verse'] .pj-panel,
+[data-theme='spider-verse'] .ai-hero,
+[data-theme='spider-verse'] .ai-panel,
 [data-theme='spider-verse'] .settings-panel,
 [data-theme='spider-verse'] .settings-nav,
 [data-theme='spider-verse'] .updates-hero,
@@ -567,6 +569,8 @@
 [data-theme='spider-verse'] .an-panel::after,
 [data-theme='spider-verse'] .pj-hero::after,
 [data-theme='spider-verse'] .pj-panel::after,
+[data-theme='spider-verse'] .ai-hero::after,
+[data-theme='spider-verse'] .ai-panel::after,
 [data-theme='spider-verse'] .settings-panel::after,
 [data-theme='spider-verse'] .settings-nav::after,
 [data-theme='spider-verse'] .updates-hero::after,
@@ -621,6 +625,7 @@
 [data-theme='spider-verse'] .theme-preview,
 [data-theme='spider-verse'] .an-metric,
 [data-theme='spider-verse'] .updates-metric,
+[data-theme='spider-verse'] .ai-metric,
 [data-theme='spider-verse'] .pj-tabs {
   position: relative;
 }
@@ -670,6 +675,7 @@
 [data-theme='spider-verse'] .theme-preview::after,
 [data-theme='spider-verse'] .an-metric::after,
 [data-theme='spider-verse'] .updates-metric::after,
+[data-theme='spider-verse'] .ai-metric::after,
 [data-theme='spider-verse'] .pj-tabs::after {
   content: '';
   position: absolute;
@@ -732,6 +738,37 @@
 [data-theme='spider-verse'] *:not(svg):not(g):not(path):not(rect):not(circle):not(line):not(polyline):not(polygon):not(defs):not(use) {
   border-radius: 0 !important;
   font-family: var(--font) !important;
+}
+/* Sonner — Spidey colors (beat sonner’s injected [data-sonner-theme=dark] #000) */
+[data-theme='spider-verse'] [data-sonner-toaster][data-sonner-theme='dark'] {
+  --normal-bg: var(--sv-panel-raised) !important;
+  --normal-bg-hover: var(--sv-panel) !important;
+  --normal-border: var(--sv-frame) !important;
+  --normal-border-hover: var(--sv-frame-light) !important;
+  --normal-text: var(--sv-cream) !important;
+}
+[data-theme='spider-verse'] [data-sonner-toast][data-styled='true'] {
+  background: var(--sv-panel-raised) !important;
+  border-color: var(--sv-frame) !important;
+  color: var(--sv-cream) !important;
+  border-radius: 8px !important;
+}
+[data-theme='spider-verse'] [data-sonner-toast] [data-close-button] {
+  background: var(--sv-panel-inset) !important;
+  border-color: var(--sv-frame) !important;
+  color: var(--sv-cream) !important;
+  border-radius: 50% !important;
+}
+[data-theme='spider-verse'] [data-sonner-toast] [data-close-button]:hover {
+  background: var(--sv-panel) !important;
+  border-color: var(--sv-frame-light) !important;
+}
+[data-theme='spider-verse'] [data-sonner-toaster],
+[data-theme='spider-verse'] [data-sonner-toaster] * {
+  image-rendering: auto !important;
+}
+[data-theme='spider-verse'] [data-sonner-toast] [data-button] {
+  border-radius: 4px !important;
 }
 
 [data-theme='spider-verse'] svg,
@@ -2323,11 +2360,9 @@
 [data-theme='spider-verse'] .toast {
   background: var(--sv-panel-raised) !important;
   text-transform: uppercase;
-  font-size: 1rem;
+  letter-spacing: 1px;
+  font-size: 0.95rem;
   color: var(--sv-cream) !important;
-  box-shadow:
-    inset 0 2px 0 0 rgba(255, 255, 255, 0.08),
-    inset 0 -3px 0 0 rgba(0, 0, 0, 0.35) !important;
 }
 [data-theme='spider-verse'] .empty {
   background: var(--sv-panel-inset);
@@ -2663,12 +2698,17 @@
   position: relative;
   z-index: 1;
   overflow-x: hidden;
+  overflow-y: auto;
+}
+[data-theme='spider-verse'] .page.ai-page {
+  overflow-y: auto !important;
+  padding-bottom: 2.75rem;
 }
 [data-theme='spider-verse'] .ui-select-menu {
   z-index: 300 !important;
 }
 [data-theme='spider-verse'] .toast {
-  z-index: 400 !important;
+  z-index: 500 !important;
 }
 .sv-decor {
   position: absolute;
@@ -3411,6 +3451,63 @@ html.sv-entering .sv-stage { animation: sv-pop-in 0.45s 0.38s both; }
   box-shadow: none !important;
   filter: none !important;
 }
+/* Local AI — same HUD language as Analytics / Projects */
+[data-theme='spider-verse'] .ai-kicker {
+  color: var(--sv-red-bright) !important;
+  letter-spacing: 2px;
+}
+[data-theme='spider-verse'] .ai-hero,
+[data-theme='spider-verse'] .ai-panel,
+[data-theme='spider-verse'] .ai-metric {
+  clip-path: var(--sv-pix-clip-lg);
+  -webkit-clip-path: var(--sv-pix-clip-lg);
+  border: none !important;
+  border-radius: 0 !important;
+  background: var(--sv-panel) !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+[data-theme='spider-verse'] .ai-metric {
+  clip-path: var(--sv-pix-clip-sm);
+  -webkit-clip-path: var(--sv-pix-clip-sm);
+  box-shadow:
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.06),
+    inset 0 -3px 0 0 rgba(0, 0, 0, 0.35) !important;
+}
+[data-theme='spider-verse'] .ai-hero h1,
+[data-theme='spider-verse'] .ai-metric-value,
+[data-theme='spider-verse'] .ai-panel-head h2,
+[data-theme='spider-verse'] .model-card-title-row h3 {
+  color: var(--sv-cream) !important;
+  font-weight: 400 !important;
+  text-shadow: 2px 2px 0 var(--sv-black);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+[data-theme='spider-verse'] .ai-sub,
+[data-theme='spider-verse'] .ai-metric-hint,
+[data-theme='spider-verse'] .ai-metric-label,
+[data-theme='spider-verse'] .ai-panel-head p,
+[data-theme='spider-verse'] .ai-panel-count,
+[data-theme='spider-verse'] .model-card-desc {
+  color: var(--text-secondary) !important;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+[data-theme='spider-verse'] .ai-panel {
+  background: var(--sv-panel) !important;
+}
+[data-theme='spider-verse'] .ai-panel-head {
+  background: var(--sv-frame-dark) !important;
+  border-bottom: 4px solid var(--sv-black) !important;
+}
+[data-theme='spider-verse'] .model-badge {
+  border-radius: 0 !important;
+  clip-path: var(--sv-pix-clip-sm);
+  -webkit-clip-path: var(--sv-pix-clip-sm);
+  box-shadow: inset 0 0 0 2px var(--sv-black) !important;
+  border: none !important;
+}
 [data-theme='spider-verse'] .updater-releases {
   background: var(--sv-panel-inset) !important;
 }
@@ -3700,6 +3797,18 @@ html.sv-entering .sv-stage { animation: sv-pop-in 0.45s 0.38s both; }
 }
 [data-theme='spider-verse'] .pj-icon-btn--danger {
   color: var(--sv-red-bright) !important;
+}
+[data-theme='spider-verse'] .pj-icon-btn--flag {
+  color: var(--text-muted) !important;
+}
+[data-theme='spider-verse'] .pj-icon-btn--flag:hover {
+  color: var(--sv-cream) !important;
+  background: var(--sv-panel-raised) !important;
+}
+[data-theme='spider-verse'] .pj-icon-btn--flag-active {
+  color: var(--sv-cream) !important;
+  background: var(--sv-red) !important;
+  box-shadow: inset 0 0 0 2px var(--sv-black) !important;
 }
 [data-theme='spider-verse'] .pj-actions-sep {
   background: var(--sv-black) !important;

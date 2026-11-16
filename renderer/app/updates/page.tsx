@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, I } from '../../lib/icons';
 import { api } from '../../lib/api';
 import { parseIsoDate } from '../../lib/format';
-import { Scrollbar } from '../../components/Scrollbar';
 import {
   isUpdateUiPreview,
   runMockUpdateDownload,
@@ -452,56 +451,54 @@ export default function UpdatesPage() {
             <p>No release notes available for this install.</p>
           </div>
         ) : (
-          <Scrollbar className="updater-releases-scroll" orientation="vertical" autoHide aria-label="Release notes">
-            <div className="release-card-stack">
-              {releases.map((rel, idx) => {
-                const isCurrent =
-                  Boolean(version) &&
-                  rel.version.replace(/^v/i, '').startsWith(version.replace(/^v/i, ''));
-                return (
-                  <article
-                    key={`${rel.version}-${idx}`}
-                    className={`release-card${isCurrent ? ' release-card--current' : ''}${idx === 0 ? ' release-card--latest' : ''}`}
-                  >
-                    <header className="release-card-header">
-                      <div className="release-card-icon" aria-hidden>
-                        <Icon icon={isCurrent ? I.success : I.layers} width={18} />
-                      </div>
-                      <div className="release-card-titles">
-                        <div className="release-card-title-row">
-                          <h3>{rel.version}</h3>
-                          {isCurrent && <span className="release-badge">Installed</span>}
-                          {idx === 0 && !isCurrent && (
-                            <span className="release-badge release-badge--new">Latest notes</span>
-                          )}
-                        </div>
-                        {rel.date ? <p className="release-card-date">{formatReleaseDate(rel.date)}</p> : null}
-                      </div>
-                    </header>
-                    <div className="release-card-body">
-                      {rel.sections.map((sec, sIdx) => (
-                        <div key={`${rel.version}-s-${sIdx}`} className="release-section">
-                          {sec.title ? (
-                            <h4 className="release-section-title">
-                              <Icon icon={sectionIcon(sec.title)} width={14} />
-                              {sec.title}
-                            </h4>
-                          ) : null}
-                          {sec.bullets.length > 0 && (
-                            <ul className="release-bullets">
-                              {sec.bullets.map((b, bIdx) => (
-                                <li key={bIdx}>{renderInline(b)}</li>
-                              ))}
-                            </ul>
-                          )}
-                        </div>
-                      ))}
+          <div className="release-card-stack">
+            {releases.map((rel, idx) => {
+              const isCurrent =
+                Boolean(version) &&
+                rel.version.replace(/^v/i, '').startsWith(version.replace(/^v/i, ''));
+              return (
+                <article
+                  key={`${rel.version}-${idx}`}
+                  className={`release-card${isCurrent ? ' release-card--current' : ''}${idx === 0 ? ' release-card--latest' : ''}`}
+                >
+                  <header className="release-card-header">
+                    <div className="release-card-icon" aria-hidden>
+                      <Icon icon={isCurrent ? I.success : I.layers} width={18} />
                     </div>
-                  </article>
-                );
-              })}
-            </div>
-          </Scrollbar>
+                    <div className="release-card-titles">
+                      <div className="release-card-title-row">
+                        <h3>{rel.version}</h3>
+                        {isCurrent && <span className="release-badge">Installed</span>}
+                        {idx === 0 && !isCurrent && (
+                          <span className="release-badge release-badge--new">Latest notes</span>
+                        )}
+                      </div>
+                      {rel.date ? <p className="release-card-date">{formatReleaseDate(rel.date)}</p> : null}
+                    </div>
+                  </header>
+                  <div className="release-card-body">
+                    {rel.sections.map((sec, sIdx) => (
+                      <div key={`${rel.version}-s-${sIdx}`} className="release-section">
+                        {sec.title ? (
+                          <h4 className="release-section-title">
+                            <Icon icon={sectionIcon(sec.title)} width={14} />
+                            {sec.title}
+                          </h4>
+                        ) : null}
+                        {sec.bullets.length > 0 && (
+                          <ul className="release-bullets">
+                            {sec.bullets.map((b, bIdx) => (
+                              <li key={bIdx}>{renderInline(b)}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         )}
       </section>
     </div>

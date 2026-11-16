@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useForm, useWatch } from 'react-hook-form';
 import { api } from '../../lib/api';
+import { notify } from '../../lib/notify';
 import { Icon, I } from '../../lib/icons';
 import SpideyLoader from '../../components/SpideyLoader';
 import { TimePicker } from '../../components/TimePicker';
@@ -88,7 +89,6 @@ function SettingsForm({
   engineInstalled: boolean | null;
 }) {
   const { confirm } = useDialog();
-  const [toast, setToast] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<TabId>('profile');
   const [spiderVerse, setSpiderVerse] = useState(false);
@@ -138,8 +138,7 @@ function SettingsForm({
   );
 
   const showToast = (msg: string) => {
-    setToast(msg);
-    window.setTimeout(() => setToast(null), 2800);
+    notify(msg);
   };
 
   useEffect(() => {
@@ -169,10 +168,9 @@ function SettingsForm({
     try {
       const next = await api.saveSettings(methods.getValues());
       methods.reset(next);
-      setToast('Settings saved');
-      window.setTimeout(() => setToast(null), 2200);
+      notify('Settings saved');
     } catch (err) {
-      setToast((err as Error).message);
+      notify((err as Error).message);
     } finally {
       setSaving(false);
     }
@@ -512,7 +510,7 @@ function SettingsForm({
                                 defaultCategory: res.defaultCategory,
                               });
                             } catch (err) {
-                              showToast((err as Error).message);
+                              notify((err as Error).message);
                             }
                           }}
                           options={settings.categories.map((c) => ({ value: c, label: c }))}
@@ -676,7 +674,7 @@ function SettingsForm({
                             });
                             if (!ok) return;
                             await api.wipeData();
-                            setToast('Task history cleared');
+                            notify('Task history cleared');
                           }}
                         >
                           <Icon icon={I.trash} width={14} /> Clear task history
@@ -714,13 +712,6 @@ function SettingsForm({
           </div>
         </div>
       </div>
-
-      {toast && (
-        <div className="toast" role="status">
-          <Icon icon={I.toastCheck} width={16} />
-          {toast}
-        </div>
-      )}
     </div>
   );
 }

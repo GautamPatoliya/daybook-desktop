@@ -20,6 +20,7 @@ import { Icon, I } from '../../lib/icons';
 import SpideyLoader from '../../components/SpideyLoader';
 import { Scrollbar } from '../../components/Scrollbar';
 import { api } from '../../lib/api';
+import { notify } from '../../lib/notify';
 import {
   analyticsRangePrefix,
   formatAnalyticsDateSpan,
@@ -123,7 +124,6 @@ export default function AnalyticsPage() {
   const [range, setRange] = useState<AnalyticsRange>('week');
   const [summary, setSummary] = useState<AnalyticsSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
@@ -229,11 +229,9 @@ export default function AnalyticsPage() {
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      setToast(`Report downloaded · ${periodLabel}`);
-      window.setTimeout(() => setToast(null), 2800);
+      notify(`Report downloaded · ${periodLabel}`);
     } catch (err) {
-      setToast((err as Error).message || 'Export failed');
-      window.setTimeout(() => setToast(null), 2800);
+      notify((err as Error).message || 'Export failed');
     } finally {
       setExporting(false);
     }
@@ -501,13 +499,6 @@ export default function AnalyticsPage() {
           </Scrollbar>
         </div>
       </section>
-
-      {toast ? (
-        <div className="toast" role="status">
-          <Icon icon={I.toastCheck} width={16} style={{ color: 'var(--status-done)' }} />
-          {toast}
-        </div>
-      ) : null}
     </div>
   );
 }

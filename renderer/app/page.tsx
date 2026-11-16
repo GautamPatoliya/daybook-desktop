@@ -17,6 +17,7 @@ import {
 } from "@dnd-kit/core";
 import Link from "next/link";
 import { api } from "../lib/api";
+import { notify } from "../lib/notify";
 import { emitSpiderFx } from "../lib/spiderFx";
 import {
   addDays,
@@ -302,7 +303,6 @@ export default function BoardPage() {
   const [to, setTo] = useState("");
   const [cc, setCc] = useState("");
   const [recipientHistory, setRecipientHistory] = useState<string[]>([]);
-  const [toast, setToast] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   /** Snapshot kept through drop animation (activeId clears earlier). */
   const [dragOverlayTask, setDragOverlayTask] = useState<Task | null>(null);
@@ -343,11 +343,6 @@ export default function BoardPage() {
     setCategory(defaultCategoryRef.current);
     setStatus("wip");
     setPriority("medium");
-  }, []);
-
-  const showToast = useCallback((msg: string) => {
-    setToast(msg);
-    window.setTimeout(() => setToast(null), 2800);
   }, []);
 
   const reminderLock = useRef(false);
@@ -414,7 +409,7 @@ export default function BoardPage() {
                 .length > 0);
           if (dirty) {
             // Keep the user's draft; only surface that a check-in fired.
-            showToast("Hourly reminder - finish your draft, then save");
+            notify("Hourly reminder - finish your draft, then save");
             return;
           }
           if (!snap.open) {
@@ -450,7 +445,7 @@ export default function BoardPage() {
             if (cancelled) return;
             setDraft(d);
           } catch (err) {
-            if (!cancelled) showToast((err as Error).message);
+            if (!cancelled) notify((err as Error).message);
           } finally {
             if (!cancelled) setMailBusy(false);
           }
@@ -473,7 +468,7 @@ export default function BoardPage() {
       cancelled = true;
       off?.();
     };
-  }, [load, showToast, resetComposerFields]);
+  }, [load, resetComposerFields]);
 
   useEffect(() => {
     if (editing) {
@@ -508,9 +503,9 @@ export default function BoardPage() {
             if (prev) {
               await load(prev);
               await openMail(false);
-            } else showToast('No previous day found');
+            } else notify('No previous day found');
           } catch (err) {
-            showToast((err as Error).message);
+            notify((err as Error).message);
           }
         })();
       }
@@ -527,7 +522,7 @@ export default function BoardPage() {
     return () => {
       window.removeEventListener('daybook:pending-action', onPending);
     };
-  }, [day, openComposer, showToast, load]);
+  }, [day, openComposer, load]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -627,7 +622,7 @@ export default function BoardPage() {
       }
     } catch (err) {
       setDay(previous);
-      showToast((err as Error).message);
+      notify((err as Error).message);
     }
   }
 
@@ -654,7 +649,7 @@ export default function BoardPage() {
       setDay(payload);
       resetComposerFields();
       setComposerOpen(false);
-      showToast("Task added");
+      notify("Task added");
       if (createdStatus === "done") {
         emitSpiderFx("land", { fromEl, toSelector: ".col-done .column-header" });
       } else {
@@ -664,7 +659,7 @@ export default function BoardPage() {
         });
       }
     } catch (err) {
-      showToast((err as Error).message);
+      notify((err as Error).message);
     } finally {
       setBusy(false);
     }
@@ -691,12 +686,12 @@ export default function BoardPage() {
       const landed = editing.status === "done" && prevStatus !== "done";
       setDay(payload);
       setEditing(null);
-      showToast("Task saved");
+      notify("Task saved");
       if (landed) {
         emitSpiderFx("land", { toSelector: ".col-done .column-header" });
       }
     } catch (err) {
-      showToast((err as Error).message);
+      notify((err as Error).message);
     } finally {
       setBusy(false);
     }
@@ -717,11 +712,11 @@ export default function BoardPage() {
       const d = await api.emailDraft(day.date, enhance);
       setDraft(d);
       if (enhance) {
-        if (d.enhanceMode === 'llm') showToast('Draft polished with Local AI');
-        else showToast('Draft polished (basic wording)');
+        if (d.enhanceMode === 'llm') notify('Draft polished with Local AI');
+        else notify('Draft polished (basic wording)');
       }
     } catch (err) {
-      showToast((err as Error).message);
+      notify((err as Error).message);
     } finally {
       setMailBusy(false);
     }
@@ -757,9 +752,9 @@ export default function BoardPage() {
       else if (editing) setEditing({ ...editing, project: res.added });
       setNewProjectOpen(false);
       setNewProjectName("");
-      showToast(`Project “${res.added}” created`);
+      notify(`Project “${res.added}” created`);
     } catch (err) {
-      showToast((err as Error).message);
+      notify((err as Error).message);
     } finally {
       setProjectBusy(false);
     }
@@ -1271,7 +1266,7 @@ export default function BoardPage() {
                   const payload = await api.deleteTask(day.date, editing.id);
                   setDay(payload);
                   setEditing(null);
-                  showToast("Task deleted");
+                  notify("Task deleted");
                 }}
               >
                 <Icon icon={I.trash} width={16} /> Delete
@@ -1310,7 +1305,7 @@ export default function BoardPage() {
                     onClick={async () => {
                       if (!draft) return;
                       await api.emailCopy(draft);
-                      showToast("Copied to clipboard");
+                      notify("Copied to clipboard");
                     }}
                   >
                     <Icon icon={I.copy} width={16} /> Copy
@@ -1397,9 +1392,9 @@ export default function BoardPage() {
                     const res = await api.emailOpen({ ...draft, gmailUrl });
                     await api.markEmailSent(day.date);
                     if (res.pasted) {
-                      showToast("Opened Gmail - marked as sent");
+                      notify("Opened Gmail - marked as sent");
                     } else {
-                      showToast(res.pasteHint || "Opened Gmail - marked as sent");
+                      notify(res.pasteHint || "Opened Gmail - marked as sent");
                     }
                   }}
                 >
@@ -1472,13 +1467,6 @@ export default function BoardPage() {
             </footer>
           </div>
         </>
-      )}
-
-      {toast && (
-        <div className="toast" role="status">
-          <Icon icon={I.toastCheck} width={16} />
-          {toast}
-        </div>
       )}
     </div>
   );
