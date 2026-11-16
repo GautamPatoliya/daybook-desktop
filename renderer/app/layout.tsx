@@ -3,6 +3,7 @@
 import './globals.css';
 import './spider-verse.css';
 import '../lib/bridge';
+import AppToaster from '../components/AppToaster';
 import PixelSkylineScene from '../components/PixelSkylineScene';
 import SpiderVerseDecor from '../components/SpiderVerseDecor';
 import ScreenWebDecor from '../components/spider/ScreenWebDecor';
@@ -10,7 +11,6 @@ import ActionCast from '../components/spider/ActionCast';
 import { UpdateModal } from '../components/UpdateModal';
 import { GlobalActionRouter } from '../components/GlobalActionRouter';
 import { DialogProvider } from '../components/DialogProvider';
-import { AppToaster } from '../components/AppToaster';
 import BrandMark from '../components/BrandMark';
 import Link from 'next/link';
 import { useEffect } from 'react';
