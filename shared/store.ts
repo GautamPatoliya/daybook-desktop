@@ -60,6 +60,109 @@ export function readSettings(root: DataRoot): AppSettings {
       : categories.includes('Other')
         ? 'Other'
         : categories[0];
+  const legacyTheme =
+    typeof raw.theme === 'string' && raw.theme.trim() ? raw.theme.trim() : 'default';
+  let themePreset =
+    typeof (raw as AppSettings).themePreset === 'string' && (raw as AppSettings).themePreset.trim()
+      ? (raw as AppSettings).themePreset.trim()
+      : legacyTheme === 'spider-verse'
+        ? 'spider-verse'
+        : legacyTheme.startsWith('custom:')
+          ? legacyTheme
+          : 'default';
+  if (themePreset !== 'default' && themePreset !== 'spider-verse' && !themePreset.startsWith('custom:')) {
+    themePreset = 'default';
+  }
+  const colorModeRaw = (raw as AppSettings).colorMode;
+  const colorMode =
+    colorModeRaw === 'light' || colorModeRaw === 'dark' || colorModeRaw === 'system'
+      ? colorModeRaw
+      : DEFAULT_SETTINGS.colorMode;
+  const customThemesRaw = Array.isArray((raw as AppSettings).customThemes)
+    ? (raw as AppSettings).customThemes.filter(
+        (t) => t && typeof t.id === 'string' && typeof t.name === 'string' && t.light && t.dark,
+      )
+    : [];
+  const customThemes = customThemesRaw.map((t) => {
+    const fonts = t.fonts && typeof t.fonts.body === 'string' && typeof t.fonts.heading === 'string'
+      ? t.fonts
+      : { body: 'dm-sans', heading: 'source-serif-4' };
+    const menuBarStyle =
+      t.menuBarStyle === 'solid' || t.menuBarStyle === 'frosted' || t.menuBarStyle === 'transparent'
+        ? t.menuBarStyle
+        : 'frosted';
+    const cardStyle =
+      t.cardStyle === 'solid' || t.cardStyle === 'soft' || t.cardStyle === 'glass'
+        ? t.cardStyle
+        : 'solid';
+    const baseColor =
+      t.baseColor && typeof t.baseColor.light === 'string' && typeof t.baseColor.dark === 'string'
+        ? t.baseColor
+        : undefined;
+    const wp = t.wallpaper as { preset?: unknown; imageDataUrl?: unknown; assetId?: unknown; opacity?: unknown; blur?: unknown } | undefined;
+    const VALID_WP = new Set(['none', 'matcha-mist', 'cyber-lime', 'aura-lilac', 'peach-sunset', 'cherry-glow', 'chrome-haze', 'aurora', 'dusk', 'doom-steel', 'barbie-dream', 'terminal-grid', 'custom', 'asset']);
+    const wpPreset = wp && typeof wp.preset === 'string' && VALID_WP.has(wp.preset) ? (wp.preset as string) : 'none';
+    const wpImage = wpPreset === 'custom' && typeof wp?.imageDataUrl === 'string' && (wp.imageDataUrl as string).startsWith('data:image/')
+      ? (wp.imageDataUrl as string)
+      : undefined;
+    const wpAssetId = wpPreset === 'asset' && typeof wp?.assetId === 'string' && /^[A-Za-z0-9_-]{4,64}$/.test(wp.assetId)
+      ? (wp.assetId as string)
+      : undefined;
+    const wallpaper = wpPreset === 'custom' && !wpImage
+      ? { preset: 'none', opacity: 55, blur: 0 }
+      : wpPreset === 'asset' && !wpAssetId
+        ? { preset: 'none', opacity: 55, blur: 0 }
+        : {
+            preset: wpPreset,
+            ...(wpImage ? { imageDataUrl: wpImage } : {}),
+            ...(wpAssetId ? { assetId: wpAssetId } : {}),
+            opacity: typeof wp?.opacity === 'number' && Number.isFinite(wp.opacity) ? Math.min(100, Math.max(15, Math.round(wp.opacity))) : 55,
+            blur: typeof wp?.blur === 'number' && Number.isFinite(wp.blur) ? Math.min(12, Math.max(0, Math.round(wp.blur * 10) / 10)) : 0,
+          };
+    return { ...t, fonts, menuBarStyle, cardStyle, baseColor, wallpaper };
+  });
+  // Wallpaper library: normalize stored assets (drop anything unusable).
+  const wallpapersRaw = Array.isArray((raw as AppSettings).wallpapers)
+    ? (raw as AppSettings).wallpapers
+    : [];
+  const wallpapers = wallpapersRaw
+    .filter(
+      (a): a is { id: string; name: string; dataUrl: string; addedAt: string } =>
+        Boolean(a && typeof a.id === 'string' && /^[A-Za-z0-9_-]{4,64}$/.test(a.id) && typeof a.dataUrl === 'string' && a.dataUrl.startsWith('data:image/')),
+    )
+    .map((a) => ({
+      id: a.id,
+      name: typeof a.name === 'string' && a.name.trim() ? a.name.trim().slice(0, 60) : 'Photo',
+      dataUrl: a.dataUrl,
+      addedAt: typeof a.addedAt === 'string' ? a.addedAt : new Date().toISOString(),
+    }))
+    .slice(0, 12);
+  // Migrate legacy inline photos into the library as assets (once, lazily).
+  for (const t of customThemes) {
+    const w = t.wallpaper as { preset?: string; imageDataUrl?: string; assetId?: string; opacity?: number; blur?: number } | undefined;
+    if (w?.preset !== 'custom' || !w.imageDataUrl) continue;
+    if (wallpapers.length >= 12) continue;
+    const asset = {
+      id: newId().slice(0, 8),
+      name: 'Photo',
+      dataUrl: w.imageDataUrl,
+      addedAt: new Date().toISOString(),
+    };
+    wallpapers.push(asset);
+    t.wallpaper = {
+      preset: 'asset',
+      assetId: asset.id,
+      opacity: typeof w.opacity === 'number' ? w.opacity : 55,
+      blur: typeof w.blur === 'number' ? w.blur : 0,
+    } as NonNullable<AppSettings['customThemes'][number]['wallpaper']>;
+  }
+  const theme =
+    themePreset === 'spider-verse'
+      ? 'spider-verse'
+      : themePreset.startsWith('custom:')
+        ? themePreset
+        : 'default';
+
   const merged: AppSettings = {
     ...DEFAULT_SETTINGS,
     ...raw,
@@ -84,6 +187,11 @@ export function readSettings(root: DataRoot): AppSettings {
       raw.defaultProject && projects.some((p) => p.name === raw.defaultProject && !p.archived)
         ? raw.defaultProject
         : activeProjectNames(projects)[0] || 'General',
+    theme,
+    themePreset,
+    colorMode: themePreset === 'spider-verse' ? 'dark' : colorMode,
+    customThemes,
+    wallpapers,
   };
   return merged;
 }

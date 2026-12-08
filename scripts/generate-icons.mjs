@@ -1,5 +1,5 @@
 /**
- * Daybook Icon System — deterministic packaging (PDF-ERP POS pattern).
+ * Daybook Icon System - deterministic packaging (PDF-ERP POS pattern).
  *
  * Masters (edit these):
  *   assets/icons/source/daybook-app.png           → app / .exe / brand (transparent)
@@ -11,7 +11,7 @@
  * npm run icons:generate
  *
  * NSIS expects 164×314 24-bit BMP sidebars (PNG is ignored / blank).
- * Windows Start menu uses the transparent ICO — no navy plate.
+ * Windows Start menu uses the transparent ICO - no navy plate.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -78,7 +78,7 @@ async function knockOutWhite(inputPath, threshold = 242) {
   }).png();
 }
 
-/** Transparent app icon — fills most of the canvas (PDF-ERP style, no navy plate). */
+/** Transparent app icon - fills most of the canvas (PDF-ERP style, no navy plate). */
 async function composeAppIcon(appMaster, size) {
   const cutout = await knockOutWhite(appMaster);
   const padded = Math.round(size * 0.96);
@@ -144,7 +144,7 @@ async function composeNsisSidebarPng(appMaster) {
 }
 
 /**
- * Classic Windows BMP (BI_RGB 24-bit), bottom-up — required by NSIS MUI sidebars.
+ * Classic Windows BMP (BI_RGB 24-bit), bottom-up - required by NSIS MUI sidebars.
  * Matches PDF-ERP: build/installerSidebar.bmp @ 164×314.
  */
 function writeBmp24(filePath, width, height, rgbTopDown) {
@@ -233,7 +233,7 @@ async function writeIco(transparentPngBuffer) {
   // HERMITE keeps edges sharper than BILINEAR for multi-size ICO frames.
   const ico = png2icons.createICO(transparentPngBuffer, png2icons.HERMITE, 0, false);
   if (!ico?.length) {
-    throw new Error('png2icons.createICO returned empty — Windows exe icon would stay stale');
+    throw new Error('png2icons.createICO returned empty - Windows exe icon would stay stale');
   }
   fs.writeFileSync(path.join(BUILD, 'icon.ico'), ico);
 }

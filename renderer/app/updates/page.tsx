@@ -309,7 +309,7 @@ export default function UpdatesPage() {
     setChecking(false);
   }
 
-  const latestNotes = releases[0]?.version || '—';
+  const latestNotes = releases[0]?.version || '-';
   const statusColor = getStatusColor();
   const statusLabel = getStatusLabel();
   const heroTone =
@@ -339,7 +339,7 @@ export default function UpdatesPage() {
             }}
           >
             <span className="update-status-dot-pulse" style={{ backgroundColor: statusColor }} />
-            {version ? `v${version.replace(/^v/i, '')}` : '—'}
+            {version ? `v${version.replace(/^v/i, '')}` : '-'}
           </span>
           <button
             type="button"
@@ -360,7 +360,7 @@ export default function UpdatesPage() {
               className="btn"
               onClick={async () => {
                 if (isUpdateUiPreview()) {
-                  setMessage('Preview only — Restart & install is mocked (app will not quit).');
+                  setMessage('Preview only - Restart & install is mocked (app will not quit).');
                   return;
                 }
                 const res = await api.installUpdate();
@@ -419,7 +419,7 @@ export default function UpdatesPage() {
       <section className="updates-metrics" aria-label="Version summary">
         <div className="updates-metric">
           <span className="updates-metric-label">Installed</span>
-          <strong className="updates-metric-value">{version || '—'}</strong>
+          <strong className="updates-metric-value">{version || '-'}</strong>
           <span className="updates-metric-hint">This build</span>
         </div>
         <div className="updates-metric">

@@ -129,7 +129,7 @@ export default function ModelsPage() {
               reason: 'paused',
             },
           }));
-          notify('Download paused — you can resume anytime');
+          notify('Download paused - you can resume anytime');
           void refresh();
           return;
         }
@@ -193,7 +193,7 @@ export default function ModelsPage() {
     };
   }, [refresh]);
 
-  // Only poll while an active download/install is in flight — never for paused leftovers.
+  // Only poll while an active download/install is in flight - never for paused leftovers.
   const anyDownloading = models.some((m) => m.downloading);
   useEffect(() => {
     if (!engineBusy && !engine?.installing && !anyDownloading) return;
@@ -215,7 +215,7 @@ export default function ModelsPage() {
           <p className="ai-kicker">Local AI</p>
           <h1>{engineReady ? 'On-device polish' : 'Optional AI engine'}</h1>
           <p className="ai-sub">
-            Daybook stays light by default. Install a small CPU engine only if you want wording polish —
+            Daybook stays light by default. Install a small CPU engine only if you want wording polish -
             models download separately and stay on this PC.
           </p>
         </div>

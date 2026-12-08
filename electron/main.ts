@@ -282,7 +282,7 @@ async function createWindow(mode?: string): Promise<BrowserWindow> {
   });
 
   mainWindow.webContents.on('did-finish-load', () => {
-    // Background check may have finished before the first paint — catch the UI up.
+    // Background check may have finished before the first paint - catch the UI up.
     syncUpdaterStateToRenderer();
   });
 
@@ -315,7 +315,7 @@ async function createWindow(mode?: string): Promise<BrowserWindow> {
   return mainWindow;
 }
 
-/** Short-lived tray label cache — avoids double disk reads every menu rebuild. */
+/** Short-lived tray label cache - avoids double disk reads every menu rebuild. */
 let trayLabelCache: { at: number; working: string; progress: string } | null = null;
 let lastTrayMenuSig = '';
 
@@ -359,7 +359,7 @@ function rebuildTrayMenu(force = false) {
   const sig = `${working}|${progress}|${remindersPaused ? 1 : 0}`;
   if (!force && sig === lastTrayMenuSig) return;
   lastTrayMenuSig = sig;
-  tray.setToolTip(`Daybook — ${working.slice(0, 40)}`);
+  tray.setToolTip(`Daybook - ${working.slice(0, 40)}`);
   tray.setContextMenu(
     Menu.buildFromTemplate([
       { label: 'Daybook', enabled: false },
@@ -451,7 +451,17 @@ function applyAutostart(enabled: boolean) {
   }
 }
 
-function showReminderNotification(body: string) {
+/** The user already has Daybook open on screen (visible, not minimized/hidden to tray). */
+function isAppOpenOnScreen(): boolean {
+  return Boolean(
+    mainWindow &&
+      !mainWindow.isDestroyed() &&
+      mainWindow.isVisible() &&
+      !mainWindow.isMinimized(),
+  );
+}
+
+function showReminderNotification(body: string, mode: 'hourly' | 'eod') {
   if (!Notification.isSupported()) return;
   const icon = loadAppIcon();
   const notification = new Notification({
@@ -460,7 +470,21 @@ function showReminderNotification(body: string) {
     silent: false,
     ...(icon ? { icon } : {}),
   });
+  // Clicking the toast is the user's explicit choice to jump to the check-in.
+  notification.on('click', () => void focusMainWindow(mode));
   notification.show();
+}
+
+/**
+ * Fire a due reminder.
+ * - App already open on screen: notification ONLY. Never hijack what the user is
+ *   doing (theme editor, mail, settings…) by navigating to the board and opening
+ *   the composer; clicking the notification takes them there if they want.
+ * - App closed / minimized / in the tray: bring it up with the reminder, as before.
+ */
+function fireReminder(mode: 'hourly' | 'eod', body: string) {
+  if (!isAppOpenOnScreen()) void createWindow(mode);
+  showReminderNotification(body, mode);
 }
 
 function tickReminders() {
@@ -469,14 +493,12 @@ function tickReminders() {
   const hourly = shouldFireReminder(settings, 'hourly', lastHourlyKey);
   if (hourly.fire) {
     lastHourlyKey = hourly.key;
-    void createWindow('hourly');
-    showReminderNotification('Hourly check-in - update your tasks.');
+    fireReminder('hourly', 'Hourly check-in - update your tasks.');
   }
   const eod = shouldFireReminder(settings, 'eod', lastEodKey);
   if (eod.fire) {
     lastEodKey = eod.key;
-    void createWindow('eod');
-    showReminderNotification('End of day - review and send your email draft.');
+    fireReminder('eod', 'End of day - review and send your email draft.');
   }
 }
 
@@ -548,7 +570,7 @@ function setupUpdater() {
     pushUpdaterEventToRenderer({ type: 'error', message: err.message });
   });
 
-  // Must go through runUpdateCheck (mutex) — never call autoUpdater.checkForUpdates in parallel.
+  // Must go through runUpdateCheck (mutex) - never call autoUpdater.checkForUpdates in parallel.
   void runUpdateCheck().then((res) => {
     if (!res.ok && res.error) markUpdateError(res.error);
     syncUpdaterStateToRenderer();

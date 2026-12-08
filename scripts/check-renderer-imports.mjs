@@ -99,7 +99,7 @@ function transitiveNodeDeps(entryFile) {
     if (seen.has(file)) continue;
     seen.add(file);
 
-    // Only walk our shared/ (and other repo) sources — not node_modules.
+    // Only walk our shared/ (and other repo) sources - not node_modules.
     if (!file.startsWith(ROOT) || file.includes(`${path.sep}node_modules${path.sep}`)) continue;
 
     if (hasNodeBuiltin(file)) {

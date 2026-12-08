@@ -4,9 +4,9 @@ Same approach as PDF-ERP POS: transparent app logo + separate tray mark + BMP in
 
 | File | Role |
 |------|------|
-| `daybook-app.png` | **App icon master** — detailed hero with transparency (Dock, `.exe`, Start Menu, brand). |
-| `daybook-tray.svg` | **Tray master (Windows)** — simplified color glyph for 16px. |
-| `daybook-tray-template.svg` | **Tray master (macOS)** — black template for menu bar. |
+| `daybook-app.png` | **App icon master** - detailed hero with transparency (Dock, `.exe`, Start Menu, brand). |
+| `daybook-tray.svg` | **Tray master (Windows)** - simplified color glyph for 16px. |
+| `daybook-tray-template.svg` | **Tray master (macOS)** - black template for menu bar. |
 
 ```bash
 npm run icons:generate

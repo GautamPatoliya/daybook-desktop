@@ -77,7 +77,44 @@ export interface AppSettings {
   emailSentDates?: string[];
   autostart: boolean;
   onboardingComplete: boolean;
+  /**
+   * Legacy theme id (`default` | `spider-verse`). Kept in sync with `themePreset`
+   * for older code paths; prefer `themePreset` for new UI.
+   */
   theme: string;
+  /** Active appearance preset: locked `default` | `spider-verse`, or `custom:<id>`. */
+  themePreset: string;
+  /** Light / dark / system (ignored while spider-verse is active - always dark). */
+  colorMode: 'light' | 'dark' | 'system';
+  /** User-created themes (Default + Spider-Verse are locked and never stored here). */
+  customThemes: Array<{
+    id: string;
+    name: string;
+    light: Record<string, string>;
+    dark: Record<string, string>;
+    fonts?: { body: string; heading: string };
+    menuBarStyle?: 'solid' | 'frosted' | 'transparent';
+    cardStyle?: 'solid' | 'soft' | 'glass';
+    baseColor?: { light: string; dark: string };
+    /** Per-theme app wallpaper (gradient preset or a library photo). */
+    wallpaper?: {
+      preset: string;
+      imageDataUrl?: string;
+      assetId?: string;
+      opacity: number;
+      blur: number;
+    };
+  }>;
+  /**
+   * Wallpaper library - uploaded photos stored once (compressed JPEG data
+   * URLs on this device). Any custom theme may reference an asset by id.
+   */
+  wallpapers: Array<{
+    id: string;
+    name: string;
+    dataUrl: string;
+    addedAt: string;
+  }>;
 }
 
 export interface DayPayload {
@@ -223,6 +260,10 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autostart: true,
   onboardingComplete: false,
   theme: 'default',
+  themePreset: 'default',
+  colorMode: 'dark',
+  customThemes: [],
+  wallpapers: [],
 };
 
 export const MODEL_CATALOG: ModelCatalogItem[] = [

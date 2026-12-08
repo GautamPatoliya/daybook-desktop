@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useTheme } from 'next-themes';
 import {
   ResponsiveContainer,
   BarChart,
@@ -113,13 +114,56 @@ function ChartTooltip({
   );
 }
 
+function useThemeChartPalette(spider: boolean, resolvedTheme: string | undefined) {
+  const [palette, setPalette] = useState<string[]>(CHART_COLORS);
+
+  useEffect(() => {
+    if (spider) {
+      setPalette(SV_CHART_COLORS);
+      return;
+    }
+    const read = () => {
+      const style = getComputedStyle(document.documentElement);
+      const isCustom = document.documentElement.getAttribute('data-theme') === 'custom';
+      if (!isCustom) {
+        setPalette(CHART_COLORS);
+        return;
+      }
+      const c1 = style.getPropertyValue('--chart-1').trim() || style.getPropertyValue('--accent').trim() || CHART_COLORS[0];
+      const c2 = style.getPropertyValue('--chart-2').trim() || CHART_COLORS[1];
+      const c3 = style.getPropertyValue('--chart-3').trim() || CHART_COLORS[2];
+      const c4 = style.getPropertyValue('--chart-4').trim() || CHART_COLORS[3];
+      const c5 = style.getPropertyValue('--chart-5').trim() || CHART_COLORS[4];
+      setPalette([c1, c2, c3, c4, c5, c1]);
+    };
+    read();
+    const mo = new MutationObserver(read);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+    return () => mo.disconnect();
+  }, [spider, resolvedTheme]);
+
+  return palette;
+}
+
 export default function AnalyticsPage() {
   const spider = useSpiderTheme();
-  const statusColors = spider ? SV_STATUS_COLORS : STATUS_COLORS;
-  const chartColors = spider ? SV_CHART_COLORS : CHART_COLORS;
-  const tickFill = spider ? '#8eb0d0' : '#94a3b8';
-  const axisFill = spider ? '#b8d4ec' : '#cbd5e1';
-  const gridStroke = spider ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.06)';
+  const { resolvedTheme } = useTheme();
+  const isLight = !spider && resolvedTheme === 'light';
+  const chartColors = useThemeChartPalette(spider, resolvedTheme);
+  const statusColors = spider
+    ? SV_STATUS_COLORS
+    : {
+        done: chartColors[2] || STATUS_COLORS.done,
+        wip: chartColors[0] || STATUS_COLORS.wip,
+        none: STATUS_COLORS.none,
+      };
+  const tickFill = spider ? '#8eb0d0' : isLight ? '#475569' : '#94a3b8';
+  const axisFill = spider ? '#b8d4ec' : isLight ? '#334155' : '#cbd5e1';
+  const gridStroke = spider
+    ? 'rgba(0,0,0,0.55)'
+    : isLight
+      ? 'rgba(15,23,42,0.08)'
+      : 'rgba(255,255,255,0.06)';
   const barRadius = spider ? 0 : 4;
   const [range, setRange] = useState<AnalyticsRange>('week');
   const [summary, setSummary] = useState<AnalyticsSummary | null>(null);
@@ -266,7 +310,7 @@ export default function AnalyticsPage() {
           <h1>{analyticsRangePrefix(summary.range)}</h1>
           <p className="an-period">{periodSpan || 'No dates in range'}</p>
           <p className="an-sub">
-            Charts for you — task report CSV for your manager (created, updated, completed / still running).
+            Charts for you - task report CSV for your manager (created, updated, completed / still running).
           </p>
         </div>
         <div className="an-hero-actions">
@@ -325,9 +369,9 @@ export default function AnalyticsPage() {
                   <YAxis allowDecimals={false} tick={{ fill: tickFill, fontSize: 11 }} tickLine={false} axisLine={false} width={28} />
                   <Tooltip content={<ChartTooltip />} />
                   <Legend />
-                  <Line type="monotone" dataKey="Logged" stroke={spider ? '#4aa8e8' : '#60a5fa'} strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="Done" stroke={spider ? '#7ecdb8' : '#22c55e'} strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="WIP" stroke={spider ? '#d4a017' : '#f59e0b'} strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="Logged" stroke={spider ? '#4aa8e8' : chartColors[0]} strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="Done" stroke={spider ? '#7ecdb8' : chartColors[2]} strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="WIP" stroke={spider ? '#d4a017' : chartColors[3]} strokeWidth={2} dot={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -381,7 +425,7 @@ export default function AnalyticsPage() {
                 <XAxis dataKey="hour" tick={{ fill: tickFill, fontSize: 10 }} interval={2} tickLine={false} axisLine={false} />
                 <YAxis allowDecimals={false} tick={{ fill: tickFill, fontSize: 11 }} tickLine={false} axisLine={false} width={28} />
                 <Tooltip content={<ChartTooltip />} />
-                <Bar dataKey="logs" name="Logs" fill={spider ? '#1a7fc4' : '#3b82f6'} radius={[barRadius, barRadius, 0, 0]} />
+                <Bar dataKey="logs" name="Logs" fill={spider ? '#1a7fc4' : chartColors[0]} radius={[barRadius, barRadius, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -444,7 +488,7 @@ export default function AnalyticsPage() {
                     axisLine={false}
                   />
                   <Tooltip content={<ChartTooltip />} />
-                  <Bar dataKey="value" name="Tasks" fill={spider ? '#7ecdb8' : '#14b8a6'} radius={[0, barRadius, barRadius, 0]} />
+                  <Bar dataKey="value" name="Tasks" fill={spider ? '#7ecdb8' : chartColors[1]} radius={[0, barRadius, barRadius, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

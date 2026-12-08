@@ -1,6 +1,6 @@
 /**
  * Browser-safe analytics labels / date spans.
- * Keep this file free of Node builtins (`node:fs`, `node:crypto`, etc.) —
+ * Keep this file free of Node builtins (`node:fs`, `node:crypto`, etc.) -
  * the Next.js renderer imports it directly.
  */
 import type { AnalyticsRange } from './types';

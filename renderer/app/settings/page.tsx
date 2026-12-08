@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
 import { api } from '../../lib/api';
-import { notify } from '../../lib/notify';
+import { notify, notifyError } from '../../lib/notify';
 import { Icon, I } from '../../lib/icons';
 import SpideyLoader from '../../components/SpideyLoader';
 import { TimePicker } from '../../components/TimePicker';
@@ -32,7 +33,22 @@ import {
   isFeatureHighlightActive,
   type FeatureHighlightId,
 } from '../../../shared/featureHighlights';
-import { applyTheme } from '../../lib/theme';
+import { applyAppearance } from '../../lib/theme';
+import {
+  FONT_CATALOG,
+  cloneDefaultCustomTheme,
+  duplicateCustomTheme,
+  isCustomPreset,
+  migrateCustomThemes,
+  normalizeWallpaper,
+  normalizeWallpaperAssets,
+  resolveWallpaperBackgroundImage,
+  tokenToHex,
+  type ColorMode,
+} from '../../lib/theme-presets';
+import { Popover, PopoverContent, PopoverTrigger } from '../../components/ui/popover';
+import { useTheme } from 'next-themes';
+import { Badge } from '../../components/ui/badge';
 import SpiderHeroPixel from '../../components/spider/SpiderHeroPixel';
 import Cobweb from '../../components/spider/Cobweb';
 
@@ -88,7 +104,9 @@ function SettingsForm({
   initial: AppSettings;
   engineInstalled: boolean | null;
 }) {
-  const { confirm } = useDialog();
+  const { confirm, prompt } = useDialog();
+  const router = useRouter();
+  const { theme: activeNextTheme, setTheme: setNextTheme } = useTheme();
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<TabId>('profile');
   const [spiderVerse, setSpiderVerse] = useState(false);
@@ -110,7 +128,7 @@ function SettingsForm({
     );
     if (!seeded) return;
     setHighlightStarts(starts);
-    // Persist clock quietly — must not depend on Save Settings
+    // Persist clock quietly - must not depend on Save Settings
     void api.saveSettings({ featureHighlightStarts: starts }).catch(() => {
       /* non-blocking */
     });
@@ -136,6 +154,39 @@ function SettingsForm({
     },
     [methods],
   );
+
+  const persistAppearance = useCallback(
+    (partial: Partial<AppSettings>) => {
+      (Object.keys(partial) as Array<keyof AppSettings>).forEach((key) => {
+        const value = partial[key];
+        if (value !== undefined) {
+          methods.setValue(key, value as AppSettings[typeof key], {
+            shouldDirty: false,
+            shouldTouch: false,
+          });
+        }
+      });
+      void api.saveSettings(partial).catch(() => {
+        notifyError('Could not save appearance');
+      });
+    },
+    [methods],
+  );
+
+  const activeColorMode: ColorMode =
+    settings.themePreset === 'spider-verse'
+      ? 'dark'
+      : activeNextTheme === 'light' || activeNextTheme === 'dark' || activeNextTheme === 'system'
+        ? activeNextTheme
+        : settings.colorMode || 'dark';
+
+  // The header button owns color mode. Keep this form's copy in step with it so
+  // "Save Settings" (which writes the whole form) never overwrites the choice.
+  useEffect(() => {
+    if (activeNextTheme !== 'light' && activeNextTheme !== 'dark' && activeNextTheme !== 'system') return;
+    if (methods.getValues('colorMode') === activeNextTheme) return;
+    methods.resetField('colorMode', { defaultValue: activeNextTheme });
+  }, [activeNextTheme, methods]);
 
   const showToast = (msg: string) => {
     notify(msg);
@@ -581,61 +632,474 @@ function SettingsForm({
                 )}
 
                 {tab === 'appearance' && (
-                  <>
+                  <div className="ap-stack">
                     <div className="sv-suit-banner" aria-hidden={false}>
                       <SpiderHeroPixel variant="mask" size={28} />
                       <div>
                         <strong>SUIT SELECT</strong>
                         <p>
-                          {settings.theme === 'spider-verse'
-                            ? 'Spidey Tracker HUD is online - red, blue, cream.'
-                            : 'Classic Daybook look. Pick Spider-Verse to suit up.'}
+                          {settings.themePreset === 'spider-verse'
+                            ? 'Spidey Tracker HUD is online - red, blue, cream. Locked preset.'
+                            : isCustomPreset(settings.themePreset || '')
+                              ? 'Custom theme active - open the Theme Editor to tune tokens.'
+                              : 'Classic Daybook look. Built-in presets are locked; create a custom theme to edit.'}
                         </p>
                       </div>
                     </div>
-                    <p className="settings-panel-lead">Personalize the visual style of Daybook.</p>
-                    <div className="field">
-                      <label className="settings-label">Application Theme</label>
+
+                    <section className="ap-section">
+                      <div className="ap-section-head">
+                        <h3 className="ap-section-title">Built-in presets</h3>
+                        <p className="ap-section-sub">
+                          Locked presets maintained by Daybook. Create a custom theme below to
+                          customize colors, fonts, and chrome.
+                        </p>
+                      </div>
+
                       <div className="grid-2 sv-theme-grid">
                         <button
                           type="button"
-                          className={`card theme-card ${settings.theme === 'default' ? 'theme-active' : ''}`}
+                          className={`theme-card${
+                            (settings.themePreset || 'default') === 'default' ? ' theme-active' : ''
+                          }`}
                           onClick={() => {
-                            patch({ theme: 'default' });
-                            applyTheme('default');
+                            const mode = activeColorMode;
+                            persistAppearance({
+                              theme: 'default',
+                              themePreset: 'default',
+                              colorMode: mode,
+                            });
+                            setNextTheme(mode);
+                            applyAppearance({
+                              preset: 'default',
+                              mode,
+                              customThemes: migrateCustomThemes(settings.customThemes || []),
+                              wallpapers: normalizeWallpaperAssets(settings.wallpapers),
+                              skipModeClass: true,
+                            });
                           }}
                         >
-                          <div className="theme-preview theme-preview-default">
+                          <div className="theme-preview theme-preview-default" aria-hidden>
                             <span className="theme-preview-bar" />
-                            <span className="theme-preview-chip" />
+                            <div className="theme-preview-cols">
+                              <span className="theme-preview-col">
+                                <i className="theme-preview-chip" />
+                                <i className="theme-preview-line" />
+                              </span>
+                              <span className="theme-preview-col">
+                                <i className="theme-preview-line" />
+                                <i className="theme-preview-line is-short" />
+                              </span>
+                              <span className="theme-preview-col">
+                                <i className="theme-preview-line is-done" />
+                              </span>
+                            </div>
                           </div>
-                          <strong>Default</strong>
-                          <p className="field-hint">Clean office board. No HUD chrome.</p>
+                          <div className="theme-card-foot">
+                            <div className="theme-card-copy">
+                              <strong>Default</strong>
+                              <p className="field-hint">Clean workspace for light &amp; dark mode.</p>
+                            </div>
+                            <div className="theme-card-badges">
+                              {(settings.themePreset || 'default') === 'default' ? (
+                                <span className="theme-live">Active</span>
+                              ) : (
+                                <Badge variant="secondary">Locked</Badge>
+                              )}
+                            </div>
+                          </div>
                         </button>
+
                         <button
                           type="button"
-                          className={`card theme-card ${settings.theme === 'spider-verse' ? 'theme-active' : ''}`}
+                          className={`theme-card${
+                            settings.themePreset === 'spider-verse' ? ' theme-active' : ''
+                          }`}
                           onClick={() => {
-                            patch({ theme: 'spider-verse' });
-                            applyTheme('spider-verse');
+                            persistAppearance({
+                              theme: 'spider-verse',
+                              themePreset: 'spider-verse',
+                              colorMode: 'dark',
+                            });
+                            setNextTheme('dark');
+                            applyAppearance({
+                              preset: 'spider-verse',
+                              mode: 'dark',
+                              customThemes: migrateCustomThemes(settings.customThemes || []),
+                              wallpapers: normalizeWallpaperAssets(settings.wallpapers),
+                              skipModeClass: true,
+                            });
                           }}
                         >
-                          <div className="theme-preview theme-preview-spidey">
+                          <div className="theme-preview theme-preview-spidey" aria-hidden>
                             <span className="theme-preview-web">
-                              <Cobweb size={72} corner="top-right" opacity={0.7} />
+                              <Cobweb size={68} corner="top-right" opacity={0.7} />
                             </span>
-                            <SpiderHeroPixel variant="spider" size={22} />
+                            <span className="theme-preview-spider">
+                              <SpiderHeroPixel variant="spider" size={22} />
+                            </span>
                             <span className="theme-preview-hud">DAYBOOK</span>
                           </div>
-                          <strong>Spider-Verse</strong>
-                          <p className="field-hint">Pixel HUD - webs, cream CTAs, city night.</p>
-                          {settings.theme === 'spider-verse' && (
-                            <span className="theme-live">ACTIVE</span>
-                          )}
+                          <div className="theme-card-foot">
+                            <div className="theme-card-copy">
+                              <strong>Spider-Verse</strong>
+                              <p className="field-hint">Pixel HUD - webs, cream CTAs, city night.</p>
+                            </div>
+                            <div className="theme-card-badges">
+                              {settings.themePreset === 'spider-verse' ? (
+                                <span className="theme-live">Active</span>
+                              ) : (
+                                <Badge variant="secondary">Locked</Badge>
+                              )}
+                            </div>
+                          </div>
                         </button>
                       </div>
-                    </div>
-                  </>
+                    </section>
+
+                    <section className="ap-section">
+                      <div className="te-themes-head">
+                        <div className="ap-section-head">
+                          <h3 className="ap-section-title">Custom themes</h3>
+                          <p className="ap-section-sub">
+                            {isCustomPreset(settings.themePreset || '')
+                              ? 'Open the dedicated Theme Editor to tune colors, fonts, radius, and menu bar.'
+                              : 'Create a custom theme to unlock the full Theme Editor.'}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() => {
+                            void (async () => {
+                              const existing = migrateCustomThemes(settings.customThemes || []);
+                              const created = cloneDefaultCustomTheme(
+                                `Theme ${existing.length + 1}`,
+                              );
+                              const list = [...existing, created];
+                              patch({ customThemes: list });
+                              try {
+                                const next = await api.saveSettings({
+                                  customThemes: list,
+                                });
+                                methods.reset(next);
+                                notify('Custom theme created');
+                                router.push(`/theme-editor/?id=${encodeURIComponent(created.id)}`);
+                              } catch {
+                                notifyError('Could not create theme');
+                              }
+                            })();
+                          }}
+                        >
+                          <Icon icon={I.plus} width={14} /> New custom theme
+                        </button>
+                      </div>
+                      {(settings.customThemes || []).length === 0 ? (
+                        <div className="te-empty-theme">
+                          <Icon icon={I.sparkles} width={22} />
+                          <div>
+                            <strong>No custom themes yet</strong>
+                            <span>Create one to edit colours, fonts, shape and the menu bar.</span>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="te-theme-grid">
+                          {migrateCustomThemes(settings.customThemes || []).map((t) => {
+                            const preset = `custom:${t.id}`;
+                            const active = settings.themePreset === preset;
+                            const previewMode = activeColorMode === 'light' ? 'light' : 'dark';
+                            const pal = previewMode === 'light' ? t.light : t.dark;
+                            const bgHex = tokenToHex(pal['--background'] || '#0c0e14');
+                            const cardHex = tokenToHex(pal['--card'] || '#12151d');
+                            const fgHex = tokenToHex(pal['--foreground'] || '#f3f4f6');
+                            const mutedHex = tokenToHex(pal['--muted-foreground'] || '#94a3b8');
+                            const borderHex = tokenToHex(pal['--border'] || '#262b38');
+                            const accentHex = tokenToHex(pal['--primary'] || '#3b82f6');
+                            const activate = () => {
+                              if (active) return;
+                              patch({ themePreset: preset, theme: preset });
+                              setNextTheme(settings.colorMode || 'dark');
+                              applyAppearance({
+                                preset,
+                                mode: settings.colorMode || 'dark',
+                                customThemes: migrateCustomThemes(settings.customThemes || []),
+                                wallpapers: normalizeWallpaperAssets(settings.wallpapers),
+                                skipModeClass: true,
+                              });
+                              void persistAppearance({ themePreset: preset, theme: preset });
+                            };
+                            const openEditor = () => {
+                              router.push(`/theme-editor/?id=${encodeURIComponent(t.id)}`);
+                            };
+                            const rename = () => {
+                              void (async () => {
+                                const nextName = await prompt({
+                                  title: 'Rename theme',
+                                  message: 'Choose a clear name for this custom theme.',
+                                  defaultValue: t.name,
+                                  placeholder: 'Theme name',
+                                  confirmLabel: 'Rename',
+                                });
+                                const trimmed = nextName?.trim();
+                                if (!trimmed || trimmed === t.name) return;
+                                const existing = migrateCustomThemes(settings.customThemes || []);
+                                const list = existing.map((item) =>
+                                  item.id === t.id ? { ...item, name: trimmed } : item,
+                                );
+                                patch({ customThemes: list });
+                                try {
+                                  const next = await api.saveSettings({ customThemes: list });
+                                  methods.reset(next);
+                                  notify(`Renamed to “${trimmed}”`);
+                                } catch {
+                                  notifyError('Could not rename theme');
+                                }
+                              })();
+                            };
+                            const duplicate = () => {
+                              void (async () => {
+                                const existing = migrateCustomThemes(settings.customThemes || []);
+                                const copy = duplicateCustomTheme(t);
+                                const list = [...existing, copy];
+                                patch({ customThemes: list });
+                                try {
+                                  const next = await api.saveSettings({ customThemes: list });
+                                  methods.reset(next);
+                                  notify(`Duplicated “${t.name}”`);
+                                } catch {
+                                  notifyError('Could not duplicate theme');
+                                }
+                              })();
+                            };
+                            const remove = () => {
+                              void (async () => {
+                                const ok = await confirm({
+                                  title: 'Delete theme?',
+                                  message: `Delete “${t.name}”? This cannot be undone.`,
+                                  confirmLabel: 'Delete',
+                                  variant: 'danger',
+                                });
+                                if (!ok) return;
+                                const existing = migrateCustomThemes(settings.customThemes || []);
+                                const list = existing.filter((item) => item.id !== t.id);
+                                const partial: Partial<AppSettings> = { customThemes: list };
+                                if (active) {
+                                  partial.themePreset = 'default';
+                                  partial.theme = 'default';
+                                }
+                                patch(partial);
+                                if (active) {
+                                  applyAppearance({
+                                    preset: 'default',
+                                    mode: settings.colorMode || 'dark',
+                                    customThemes: list,
+                                    skipModeClass: true,
+                                  });
+                                }
+                                try {
+                                  const next = await api.saveSettings(partial);
+                                  methods.reset(next);
+                                  notify('Theme deleted');
+                                } catch {
+                                  notifyError('Could not delete theme');
+                                }
+                              })();
+                            };
+                            const bodyFont =
+                              FONT_CATALOG.find((f) => f.id === t.fonts.body)?.label || 'DM Sans';
+                            const headingFont =
+                              FONT_CATALOG.find((f) => f.id === t.fonts.heading)?.label ||
+                              'Source Serif 4';
+                            const wp = normalizeWallpaper(t.wallpaper);
+                            const wpCss = resolveWallpaperBackgroundImage(wp, normalizeWallpaperAssets(settings.wallpapers));
+                            return (
+                              <article
+                                key={t.id}
+                                className={`te-theme-card${active ? ' is-active' : ''}`}
+                              >
+                                <button
+                                  type="button"
+                                  className="te-theme-canvas"
+                                  onClick={activate}
+                                  aria-label={active ? `${t.name} (active theme)` : `Apply ${t.name}`}
+                                  style={{
+                                    backgroundColor: bgHex,
+                                    backgroundImage: wpCss ?? undefined,
+                                    backgroundSize: 'cover',
+                                    backgroundPosition: 'center',
+                                    borderBottomColor: borderHex,
+                                  }}
+                                >
+                                  <div
+                                    className="te-mini-topbar"
+                                    style={{
+                                      background: cardHex,
+                                      borderBottomColor: borderHex,
+                                    }}
+                                  >
+                                    <span
+                                      className="te-mini-brand"
+                                      style={{ background: accentHex }}
+                                    />
+                                    <span
+                                      className="te-mini-pill"
+                                      style={{ background: accentHex, opacity: 0.25 }}
+                                    />
+                                    <span
+                                      className="te-mini-pill"
+                                      style={{ background: mutedHex, opacity: 0.25 }}
+                                    />
+                                  </div>
+                                  <div className="te-mini-cols">
+                                    <div
+                                      className="te-mini-card"
+                                      style={{
+                                        background: cardHex,
+                                        borderColor: borderHex,
+                                      }}
+                                    >
+                                      <span
+                                        className="te-mini-line is-title"
+                                        style={{ background: fgHex }}
+                                      />
+                                      <span
+                                        className="te-mini-line"
+                                        style={{ background: mutedHex }}
+                                      />
+                                      <span
+                                        className="te-mini-chip"
+                                        style={{ background: accentHex }}
+                                      />
+                                    </div>
+                                    <div
+                                      className="te-mini-card"
+                                      style={{
+                                        background: cardHex,
+                                        borderColor: borderHex,
+                                      }}
+                                    >
+                                      <span
+                                        className="te-mini-line is-title"
+                                        style={{ background: fgHex }}
+                                      />
+                                      <span
+                                        className="te-mini-line is-short"
+                                        style={{ background: mutedHex }}
+                                      />
+                                    </div>
+                                  </div>
+                                  {active ? (
+                                    <span className="te-theme-active-badge">
+                                      <Icon icon={I.check} width={11} /> Active
+                                    </span>
+                                  ) : null}
+                                </button>
+
+                                <div className="te-theme-card-foot">
+                                  <div className="te-theme-meta">
+                                    <strong>{t.name}</strong>
+                                    <span>
+                                      {bodyFont} · {headingFont}
+                                      {wp.preset !== 'none' ? ' · Wallpaper' : ''}
+                                    </span>
+                                  </div>
+                                  <div className="te-theme-actions">
+                                    {!active ? (
+                                      <button
+                                        type="button"
+                                        className="te-theme-btn"
+                                        onClick={activate}
+                                      >
+                                        Apply
+                                      </button>
+                                    ) : null}
+                                    <button
+                                      type="button"
+                                      className="te-theme-btn te-theme-btn--edit"
+                                      onClick={openEditor}
+                                    >
+                                      <Icon icon={I.edit} width={12} /> Edit
+                                    </button>
+                                    <Popover>
+                                      <PopoverTrigger asChild>
+                                        <button
+                                          type="button"
+                                          className="te-theme-more-btn"
+                                          aria-label={`More actions for ${t.name}`}
+                                          title="More actions"
+                                        >
+                                          <svg
+                                            width="15"
+                                            height="15"
+                                            viewBox="0 0 16 16"
+                                            fill="currentColor"
+                                            aria-hidden
+                                          >
+                                            <circle cx="3.2" cy="8" r="1.35" />
+                                            <circle cx="8" cy="8" r="1.35" />
+                                            <circle cx="12.8" cy="8" r="1.35" />
+                                          </svg>
+                                        </button>
+                                      </PopoverTrigger>
+                                      <PopoverContent
+                                        align="end"
+                                        sideOffset={6}
+                                        className="te-theme-menu"
+                                      >
+                                        <button
+                                          type="button"
+                                          className="te-theme-menu-item"
+                                          onClick={openEditor}
+                                        >
+                                          <Icon icon={I.sparkles} width={14} />
+                                          <span>Preview &amp; edit</span>
+                                        </button>
+                                        {!active ? (
+                                          <button
+                                            type="button"
+                                            className="te-theme-menu-item"
+                                            onClick={activate}
+                                          >
+                                            <Icon icon={I.check} width={14} />
+                                            <span>Apply theme</span>
+                                          </button>
+                                        ) : null}
+                                        <button
+                                          type="button"
+                                          className="te-theme-menu-item"
+                                          onClick={rename}
+                                        >
+                                          <Icon icon={I.edit} width={14} />
+                                          <span>Rename</span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          className="te-theme-menu-item"
+                                          onClick={duplicate}
+                                        >
+                                          <Icon icon={I.copy} width={14} />
+                                          <span>Duplicate</span>
+                                        </button>
+                                        <div className="te-theme-menu-sep" />
+                                        <button
+                                          type="button"
+                                          className="te-theme-menu-item is-danger"
+                                          onClick={remove}
+                                        >
+                                          <Icon icon={I.trash} width={14} />
+                                          <span>Delete</span>
+                                        </button>
+                                      </PopoverContent>
+                                    </Popover>
+                                  </div>
+                                </div>
+                              </article>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </section>
+                  </div>
                 )}
 
                 {tab === 'data' && (

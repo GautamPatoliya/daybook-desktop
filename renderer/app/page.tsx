@@ -702,7 +702,7 @@ export default function BoardPage() {
     setMailBusy(true);
     setMailOpen(true);
     try {
-      // Only seed recipients when opening fresh — Polish must not wipe To/Cc edits
+      // Only seed recipients when opening fresh - Polish must not wipe To/Cc edits
       if (!enhance) {
         const settings = await api.getSettings();
         setTo(settings.emailTo || "");

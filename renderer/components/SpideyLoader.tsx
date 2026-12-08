@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Cobweb from './spider/Cobweb';
 import BrandMark from './BrandMark';
 
-/** Brand-led page loader — polished for Default and Spider-Verse. */
+/** Brand-led page loader - polished for Default and Spider-Verse. */
 export default function SpideyLoader({ label }: { label: string }) {
   const [spidey, setSpidey] = useState(false);
 
@@ -20,22 +20,17 @@ export default function SpideyLoader({ label }: { label: string }) {
   if (!spidey) {
     return (
       <div className="db-loader" role="status" aria-live="polite" aria-busy="true">
-        <div className="db-loader-glow" aria-hidden />
-        <div className="db-loader-mark" aria-hidden>
-          <svg className="db-loader-ring" viewBox="0 0 96 96" width="96" height="96">
-            <circle className="db-loader-ring-track" cx="48" cy="48" r="40" />
-            <circle className="db-loader-ring-arc" cx="48" cy="48" r="40" />
-          </svg>
-          <span className="db-loader-icon db-loader-icon--logo">
+        <div className="db-loader-stage">
+          <div className="db-loader-badge" aria-hidden>
             <BrandMark size={40} />
-          </span>
-        </div>
-        <div className="db-loader-copy">
-          <p className="db-loader-brand">Daybook</p>
-          <p className="db-loader-label">{label}</p>
-        </div>
-        <div className="db-loader-bar" aria-hidden>
-          <span className="db-loader-bar-fill" />
+          </div>
+          <div className="db-loader-copy">
+            <p className="db-loader-brand">Daybook</p>
+            <p className="db-loader-label">{label}</p>
+          </div>
+          <div className="db-loader-rail" aria-hidden>
+            <span className="db-loader-rail-fill" />
+          </div>
         </div>
       </div>
     );
@@ -45,24 +40,21 @@ export default function SpideyLoader({ label }: { label: string }) {
     <div className="sv-loader" role="status" aria-live="polite" aria-busy="true">
       <div className="sv-loader-stage">
         <span className="sv-loader-web sv-loader-web--tl" aria-hidden>
-          <Cobweb size={110} corner="top-left" opacity={0.5} />
-        </span>
-        <span className="sv-loader-web sv-loader-web--tr" aria-hidden>
-          <Cobweb size={110} corner="top-right" opacity={0.5} />
-        </span>
-        <span className="sv-loader-web sv-loader-web--bl" aria-hidden>
-          <Cobweb size={72} corner="bottom-left" opacity={0.28} />
+          <Cobweb size={92} corner="top-left" opacity={0.28} />
         </span>
         <span className="sv-loader-web sv-loader-web--br" aria-hidden>
-          <Cobweb size={72} corner="bottom-right" opacity={0.28} />
+          <Cobweb size={84} corner="bottom-right" opacity={0.22} />
         </span>
 
+        <span className="sv-loader-kicker">EARTH-1610</span>
+
         <div className="sv-loader-hero sv-loader-hero--brand" aria-hidden>
-          <BrandMark size={88} className="sv-loader-brand-mark" />
+          <div className="sv-loader-emblem">
+            <BrandMark size={44} className="sv-loader-brand-mark" />
+          </div>
         </div>
 
         <p className="sv-loader-brand">DAYBOOK</p>
-        <p className="sv-loader-kicker">THWIP</p>
         <p className="sv-loader-label">{label}</p>
         <div className="sv-loader-bar" aria-hidden>
           <span className="sv-loader-bar-fill" />

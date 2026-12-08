@@ -1,4 +1,2 @@
-/** Tiny className joiner (shadcn `cn` without clsx/tailwind-merge). */
-export function cn(...parts: Array<string | false | null | undefined>): string {
-  return parts.filter(Boolean).join(' ');
-}
+/** @deprecated Prefer `@/lib/utils` `cn` (clsx + tailwind-merge). */
+export { cn } from './utils';

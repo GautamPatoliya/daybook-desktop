@@ -10,7 +10,7 @@ export function normalizeEmailToken(raw: string): string {
   return t;
 }
 
-/** Lightweight check — not full RFC validation. */
+/** Lightweight check - not full RFC validation. */
 export function isPlausibleEmail(value: string): boolean {
   const v = value.trim();
   if (!v || v.length > 254) return false;

@@ -739,7 +739,7 @@
   border-radius: 0 !important;
   font-family: var(--font) !important;
 }
-/* Sonner — Spidey colors (beat sonner’s injected [data-sonner-theme=dark] #000) */
+/* Sonner - Spidey colors (beat sonner’s injected [data-sonner-theme=dark] #000) */
 [data-theme='spider-verse'] [data-sonner-toaster][data-sonner-theme='dark'] {
   --normal-bg: var(--sv-panel-raised) !important;
   --normal-bg-hover: var(--sv-panel) !important;
@@ -1247,7 +1247,7 @@
 
 /* ── 12. OVERLAY / COMPOSER / DRAWER ───────────────────────── */
 /* Preserve fixed positioning - never inherit app-shell relative stacking */
-/* CRT pause + spider-sense — not frosted glass */
+/* CRT pause + spider-sense - not frosted glass */
 [data-theme='spider-verse'] .overlay,
 [data-theme='spider-verse'] .tiptap-expand-overlay,
 [data-theme='spider-verse'] .upd-backdrop {
@@ -2954,60 +2954,135 @@
   0% { opacity: 0; transform: translateY(10px); }
   100% { opacity: 1; transform: none; }
 }
-@keyframes sv-veil {
-  0% { opacity: 1; }
-  55% { opacity: 1; }
-  100% { opacity: 0; }
+/* Iris radius for the Spider-Verse entrance (drives veil mask + comic ring). */
+@property --sv-iris {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: -4%;
+}
+@keyframes sv-iris {
+  0%, 38% { --sv-iris: -4%; }
+  100% { --sv-iris: 112%; }
+}
+@keyframes sv-veil-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @keyframes sv-sense-pulse {
   0%, 100% { opacity: 0.55; }
   50% { opacity: 1; }
 }
-@keyframes sv-mask-thwip {
-  0% { transform: scale(0.4); opacity: 0; }
-  18% { transform: scale(1.08); opacity: 1; }
-  55% { transform: scale(1); opacity: 1; }
-  100% { transform: scale(1.4); opacity: 0; }
+@keyframes sv-emblem {
+  0% {
+    transform: scale(0.15) rotate(-24deg);
+    opacity: 0;
+    filter: drop-shadow(-14px 0 0 #1a7fc4) drop-shadow(14px 0 0 #df2a2f);
+  }
+  14% {
+    transform: scale(1.2) rotate(5deg);
+    opacity: 1;
+    filter: drop-shadow(-6px 0 0 #1a7fc4) drop-shadow(6px 0 0 #df2a2f);
+  }
+  24% { transform: scale(0.95) rotate(-2deg); }
+  34%, 54% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+    filter: drop-shadow(-2px 0 0 #1a7fc4) drop-shadow(2px 0 0 #df2a2f);
+  }
+  100% {
+    transform: scale(3.4) rotate(0deg);
+    opacity: 0;
+    filter: drop-shadow(-2px 0 0 #1a7fc4) drop-shadow(2px 0 0 #df2a2f);
+  }
 }
-html.sv-entering body::before {
+@keyframes sv-thwip-word {
+  0%, 12% { opacity: 0; transform: translate(-50%, 8px) rotate(-5deg) scale(1.7); }
+  24% { opacity: 1; transform: translate(-50%, 0) rotate(-5deg) scale(0.94); }
+  32%, 58% { opacity: 1; transform: translate(-50%, 0) rotate(-5deg) scale(1); }
+  82%, 100% { opacity: 0; transform: translate(-50%, -14px) rotate(-5deg) scale(1.12); }
+}
+
+/* Spider-Verse entrance - comic iris-out: halftone + rays veil, a chromatic
+   spider-mask emblem, a THWIP! sound word, then an iris opens onto the app.
+   Layers live on html::before/::after + body::after (never body::before, which
+   utility screens hide for the wallpaper layer). */
+html.sv-entering {
+  animation: sv-iris 1.3s cubic-bezier(0.62, 0, 0.2, 1) forwards;
+}
+html.sv-entering::before {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: 180;
+  z-index: 900;
   pointer-events: none;
   background:
-    radial-gradient(circle at 50% 42%, rgba(223, 42, 47, 0.28), transparent 42%),
-    #050a14;
-  animation: sv-veil 1.15s ease-out forwards;
+    /* comic ring hugging the iris edge: blue / cream / red */
+    radial-gradient(
+      circle at 50% 44%,
+      transparent calc(var(--sv-iris) - 0.2%),
+      #1a7fc4 calc(var(--sv-iris) - 0.2%) calc(var(--sv-iris) + 0.7%),
+      #f0dfa8 calc(var(--sv-iris) + 0.7%) calc(var(--sv-iris) + 1.4%),
+      #df2a2f calc(var(--sv-iris) + 1.4%) calc(var(--sv-iris) + 2.3%),
+      transparent calc(var(--sv-iris) + 2.3%)
+    ),
+    radial-gradient(circle at 50% 44%, rgba(223, 42, 47, 0.6) 0, rgba(223, 42, 47, 0.2) 20%, transparent 50%),
+    repeating-conic-gradient(from 8deg at 50% 44%, rgba(223, 42, 47, 0.2) 0 6deg, transparent 6deg 14deg),
+    radial-gradient(rgba(26, 127, 196, 0.42) 1.2px, transparent 1.8px) 0 0 / 11px 11px,
+    radial-gradient(ellipse at 50% 44%, #0b1629 0%, #050a14 70%);
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 44%,
+    transparent var(--sv-iris),
+    #000 var(--sv-iris)
+  );
+  mask-image: radial-gradient(circle at 50% 44%, transparent var(--sv-iris), #000 var(--sv-iris));
+  animation: sv-veil-in 0.14s ease-out both;
 }
-html.sv-entering body::after {
+html.sv-entering::after {
   content: '';
   position: fixed;
   left: 50%;
-  top: 42%;
-  width: 96px;
-  height: 96px;
-  margin: -48px 0 0 -48px;
-  z-index: 181;
+  top: 44%;
+  width: 132px;
+  height: 132px;
+  margin: -66px 0 0 -66px;
+  z-index: 901;
   pointer-events: none;
-  background:
-    radial-gradient(circle at 35% 42%, #f0f0ff 0 7px, transparent 8px),
-    radial-gradient(circle at 65% 42%, #f0f0ff 0 7px, transparent 8px),
-    radial-gradient(circle at 50% 55%, #df2a2f 0 28px, #1a7fc4 29px 38px, transparent 39px);
-  box-shadow: 0 0 0 3px #000;
-  animation: sv-mask-thwip 1.05s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='50' cy='50' r='38'/%3E%3C/clipPath%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='48' fill='%23000'/%3E%3Ccircle cx='50' cy='50' r='45' fill='%231a7fc4'/%3E%3Ccircle cx='50' cy='50' r='38' fill='%23df2a2f'/%3E%3Cg clip-path='url(%23c)' stroke='%23000' stroke-width='1.6' fill='none' opacity='.8'%3E%3Cpath d='M50 12V88M12 50H88M23 23L77 77M77 23L23 77'/%3E%3Ccircle cx='50' cy='50' r='11'/%3E%3Ccircle cx='50' cy='50' r='23'/%3E%3Ccircle cx='50' cy='50' r='36'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='38' fill='none' stroke='%23000' stroke-width='3'/%3E%3Cpath d='M19 40Q36 36 47 54Q38 66 24 58Q16 52 19 40Z' fill='%23fff' stroke='%23000' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M81 40Q64 36 53 54Q62 66 76 58Q84 52 81 40Z' fill='%23fff' stroke='%23000' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: sv-emblem 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
 }
-html.sv-entering .sv-decor-tl { animation: sv-web-drop 0.45s 0.35s both; }
-html.sv-entering .sv-decor-tr { animation: sv-web-drop 0.45s 0.45s both; }
-html.sv-entering .sv-decor-bl { animation: sv-web-drop 0.45s 0.55s both; }
-html.sv-entering .sv-decor-br { animation: sv-web-drop 0.45s 0.62s both; }
-html.sv-entering .topbar { animation: sv-pop-in 0.4s 0.28s both; }
-html.sv-entering .filters { animation: sv-pop-in 0.4s 0.4s both; }
-html.sv-entering .column:nth-child(1) { animation: sv-pop-in 0.42s 0.5s both; }
-html.sv-entering .column:nth-child(2) { animation: sv-pop-in 0.42s 0.62s both; }
-html.sv-entering .column:nth-child(3) { animation: sv-pop-in 0.42s 0.74s both; }
+html.sv-entering body::after {
+  content: 'THWIP!';
+  position: fixed;
+  left: 50%;
+  top: calc(44% + 88px);
+  z-index: 902;
+  pointer-events: none;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  color: #f0dfa8;
+  -webkit-text-stroke: 2px #000;
+  paint-order: stroke fill;
+  text-shadow:
+    -4px 4px 0 #df2a2f,
+    4px -4px 0 #1a7fc4,
+    0 6px 0 #000;
+  white-space: nowrap;
+  animation: sv-thwip-word 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+html.sv-entering .sv-decor-tl { animation: sv-web-drop 0.45s 0.7s both; }
+html.sv-entering .sv-decor-tr { animation: sv-web-drop 0.45s 0.8s both; }
+html.sv-entering .sv-decor-bl { animation: sv-web-drop 0.45s 0.9s both; }
+html.sv-entering .sv-decor-br { animation: sv-web-drop 0.45s 0.98s both; }
+html.sv-entering .topbar { animation: sv-pop-in 0.4s 0.62s both; }
+html.sv-entering .filters { animation: sv-pop-in 0.4s 0.72s both; }
+html.sv-entering .column:nth-child(1) { animation: sv-pop-in 0.42s 0.8s both; }
+html.sv-entering .column:nth-child(2) { animation: sv-pop-in 0.42s 0.92s both; }
+html.sv-entering .column:nth-child(3) { animation: sv-pop-in 0.42s 1.04s both; }
 html.sv-entering .page,
-html.sv-entering .sv-stage { animation: sv-pop-in 0.45s 0.38s both; }
+html.sv-entering .sv-stage { animation: sv-pop-in 0.45s 0.7s both; }
 
 .sv-loader {
   display: flex;
@@ -3015,134 +3090,124 @@ html.sv-entering .sv-stage { animation: sv-pop-in 0.45s 0.38s both; }
   align-items: center;
   justify-content: center;
   min-height: 70vh;
-  padding: 1.75rem 1rem 2.25rem;
+  padding: 2rem 1rem 2.5rem;
 }
 .sv-loader-stage {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.2rem;
-  width: min(100%, 28rem);
-  min-height: 320px;
-  padding: 1.75rem 1.5rem 1.6rem;
+  gap: 0.45rem;
+  width: min(100%, 24rem);
+  padding: 2.1rem 1.85rem 1.95rem;
   overflow: hidden;
-  clip-path: var(--sv-pix-clip-lg);
-  -webkit-clip-path: var(--sv-pix-clip-lg);
+  border: 2px solid var(--sv-cream, #f0dfa8);
+  border-radius: 4px;
   background:
-    repeating-linear-gradient(
-      to bottom,
-      rgba(0, 0, 0, 0.28) 0,
-      rgba(0, 0, 0, 0.28) 1px,
-      transparent 1px,
-      transparent 3px
-    ),
-    radial-gradient(ellipse at 50% 28%, rgba(223, 42, 47, 0.22) 0%, transparent 48%),
-    radial-gradient(ellipse at 50% 100%, rgba(26, 127, 196, 0.14) 0%, transparent 55%),
-    linear-gradient(180deg, #0a1628 0%, #050a14 100%);
-  box-shadow: 6px 6px 0 #000;
+    radial-gradient(rgba(240, 223, 168, 0.08) 1px, transparent 1px) 0 0 / 8px 8px,
+    radial-gradient(ellipse at 50% 18%, rgba(223, 42, 47, 0.24) 0%, transparent 56%),
+    radial-gradient(ellipse at 50% 100%, rgba(26, 127, 196, 0.2) 0%, transparent 58%),
+    linear-gradient(180deg, #0b1629 0%, #050a14 100%);
+  box-shadow:
+    -4px 4px 0 #1a7fc4,
+    4px -4px 0 #df2a2f,
+    0 18px 42px rgba(0, 0, 0, 0.55);
+  animation: sv-pop-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .sv-loader-stage::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 4;
-  background: var(--sv-frame);
-  clip-path: var(--sv-pix-ring-lg-4);
-  -webkit-clip-path: var(--sv-pix-ring-lg-4);
+  content: none;
 }
 .sv-loader-web {
   position: absolute;
   pointer-events: none;
   z-index: 0;
   line-height: 0;
-  opacity: 0.9;
 }
-.sv-loader-web--tl { top: 4px; left: 4px; }
-.sv-loader-web--tr { top: 4px; right: 4px; }
-.sv-loader-web--bl { bottom: 4px; left: 4px; }
-.sv-loader-web--br { bottom: 4px; right: 4px; }
+.sv-loader-web--tl { top: 0; left: 0; }
+.sv-loader-web--br { bottom: 0; right: 0; }
+.sv-loader-kicker {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #050a14;
+  background: var(--sv-cream, #f0dfa8);
+  box-shadow: 2px 2px 0 #df2a2f;
+}
 .sv-loader-hero {
   position: relative;
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 100%;
-  min-height: 120px;
-  margin-bottom: 0.35rem;
+  margin: 0.55rem 0 0.2rem;
 }
 .sv-loader-hero--brand {
-  min-height: 110px;
-  padding-top: 0.35rem;
+  min-height: auto;
+  padding-top: 0;
+}
+.sv-loader-emblem {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  background: #081224;
+  border: 2px solid #f0dfa8;
+  box-shadow:
+    -3px 3px 0 #1a7fc4,
+    3px -3px 0 #df2a2f;
 }
 .sv-loader-brand-mark {
-  width: 88px !important;
-  height: 88px !important;
-  filter: drop-shadow(3px 3px 0 #000);
-  animation: sv-loader-mask 2.8s var(--ease) infinite;
+  width: 44px !important;
+  height: 44px !important;
+  filter: drop-shadow(2px 2px 0 #000);
 }
 .sv-loader-brand {
   position: relative;
   z-index: 1;
-  margin: 0.15rem 0 0;
-  font-size: clamp(1.85rem, 4vw, 2.35rem);
-  letter-spacing: 0.18em;
+  margin: 0.35rem 0 0;
+  font-size: 1.9rem;
+  letter-spacing: 0.16em;
   color: var(--sv-cream, #f0dfa8);
-  text-shadow: 3px 3px 0 #000;
-  animation: sv-pop-in 0.45s 0.08s both;
-}
-.sv-loader-kicker {
-  position: relative;
-  z-index: 1;
-  margin: 0.15rem 0 0;
-  font-size: 1.15rem;
-  letter-spacing: 0.38em;
-  color: #df2a2f;
-  text-shadow: 2px 2px 0 #000;
-  animation: sv-loader-thwip 1.8s steps(2, end) infinite;
+  text-shadow:
+    -2px 0 0 #1a7fc4,
+    2px 0 0 #df2a2f,
+    0 3px 0 #000;
+  line-height: 1.05;
 }
 .sv-loader-label {
   position: relative;
   z-index: 1;
-  margin: 0.55rem 0 0;
+  margin: 0.15rem 0 0;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--sv-frame-light, #8eb0d0);
-  text-shadow: 2px 2px 0 #000;
-  font-size: 0.92rem;
+  letter-spacing: 0.12em;
+  color: var(--sv-frame-light, #9ec0df);
+  font-size: 0.82rem;
   text-align: center;
-  max-width: 20rem;
+  max-width: 19rem;
 }
 .sv-loader-label::after {
-  content: '';
-  animation: sv-loader-dots 1.2s steps(4, end) infinite;
+  content: none;
 }
 .sv-loader-bar {
   position: relative;
   z-index: 1;
-  margin-top: 1rem;
-  width: min(14rem, 70%);
-  height: 10px;
-  background: #050a14;
-  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.65);
-  clip-path: var(--sv-pix-clip-sm);
-  -webkit-clip-path: var(--sv-pix-clip-sm);
+  margin-top: 0.75rem;
+  width: 164px;
+  height: 6px;
+  background: #060d1b;
+  border: 1px solid rgba(240, 223, 168, 0.38);
   overflow: hidden;
 }
 .sv-loader-bar-fill {
   display: block;
   height: 100%;
   width: 42%;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      #df2a2f 0 6px,
-      #1a7fc4 6px 12px,
-      #f0dfa8 12px 18px
-    );
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35);
-  animation: sv-loader-bar 1.4s steps(8, end) infinite;
+  background: linear-gradient(90deg, #1a7fc4 0%, #df2a2f 65%, #f0dfa8 100%);
+  animation: sv-loader-bar 1.25s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 @keyframes sv-loader-silk {
   0%, 100% { transform: scaleY(1); opacity: 0.85; }
@@ -3283,7 +3348,11 @@ html.sv-entering .sv-stage { animation: sv-pop-in 0.45s 0.38s both; }
   html.sv-entering .sv-stage {
     animation: none !important;
   }
-  html.sv-entering body::before,
+  html.sv-entering {
+    animation: none !important;
+  }
+  html.sv-entering::before,
+  html.sv-entering::after,
   html.sv-entering body::after {
     display: none !important;
   }
@@ -3451,7 +3520,7 @@ html.sv-entering .sv-stage { animation: sv-pop-in 0.45s 0.38s both; }
   box-shadow: none !important;
   filter: none !important;
 }
-/* Local AI — same HUD language as Analytics / Projects */
+/* Local AI - same HUD language as Analytics / Projects */
 [data-theme='spider-verse'] .ai-kicker {
   color: var(--sv-red-bright) !important;
   letter-spacing: 2px;

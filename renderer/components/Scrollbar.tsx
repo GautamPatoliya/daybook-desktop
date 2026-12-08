@@ -12,7 +12,7 @@ import {
 } from 'react';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
 import { cn } from '../lib/cn';
-import { ScrollBar } from './ui/scroll-area';
+import { ScrollBar } from './ui/scroll-area.daybook';
 
 type Orientation = 'vertical' | 'horizontal' | 'both';
 

@@ -48,7 +48,7 @@ export function UpdateModal() {
     setMounted(true);
   }, []);
 
-  // Mount once — do not depend on pathname (nav must not cancel/re-hit GitHub).
+  // Mount once - do not depend on pathname (nav must not cancel/re-hit GitHub).
   useEffect(() => {
     if (isUpdateUiPreview()) {
       sessionStorage.removeItem(DISMISS_KEY);
@@ -186,7 +186,7 @@ export function UpdateModal() {
 
     let launchTimer: number | undefined;
     if (sessionStorage.getItem(LAUNCH_CHECK_KEY) === '1') {
-      // Session already checked (e.g. Soft remount) — hydrate from main-process cache only.
+      // Session already checked (e.g. Soft remount) - hydrate from main-process cache only.
       void runLaunchCheck();
     } else {
       launchTimer = window.setTimeout(() => {
@@ -236,7 +236,7 @@ export function UpdateModal() {
   const subcopy = isMac
     ? 'Download the DMG, then replace Daybook in Applications. Your data stays on this Mac.'
     : isReady
-      ? 'Restart when you’re ready — your work stays on this PC.'
+      ? 'Restart when you’re ready - your work stays on this PC.'
       : isDownloading
         ? 'You can keep working. We’ll notify you when it’s ready.'
         : 'A newer Daybook build is available.';
@@ -278,14 +278,14 @@ export function UpdateModal() {
         <div className="upd-version-row" aria-label="Version comparison">
           <div className="upd-version-chip">
             <span className="upd-version-label">Installed</span>
-            <strong>v{currentVersion || '—'}</strong>
+            <strong>v{currentVersion || '-'}</strong>
           </div>
           <span className="upd-version-arrow" aria-hidden>
             <Icon icon={I.chevronRight} width={16} />
           </span>
           <div className="upd-version-chip upd-version-chip--next">
             <span className="upd-version-label">New</span>
-            <strong>v{nextVersion || '—'}</strong>
+            <strong>v{nextVersion || '-'}</strong>
           </div>
         </div>
 
@@ -370,7 +370,7 @@ export function UpdateModal() {
                 disabled={busy}
                 onClick={async () => {
                   if (isUpdateUiPreview()) {
-                    notify('Preview only — install is mocked (no restart).');
+                    notify('Preview only - install is mocked (no restart).');
                     return;
                   }
                   setBusy(true);
@@ -390,7 +390,7 @@ export function UpdateModal() {
                 className="upd-btn upd-btn--primary"
                 onClick={() => {
                   if (isUpdateUiPreview()) {
-                    notify('Preview only — DMG open is mocked.');
+                    notify('Preview only - DMG open is mocked.');
                     return;
                   }
                   void api.openExternal(macDmg);

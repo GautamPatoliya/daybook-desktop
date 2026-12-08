@@ -5,7 +5,7 @@
  * - win32: available → downloading → ready
  * - darwin: mac-assist (manual DMG) modal
  * - Updates page “Check for updates” mock download
- * - “Restart & install” (toast only — does not quit)
+ * - “Restart & install” (toast only - does not quit)
  *
  * Keep this `false` before shipping / committing.
  */

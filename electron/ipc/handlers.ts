@@ -96,7 +96,7 @@ type Deps = {
 /** Shared updater state so UI never shows "Restart & install" on errors. */
 let updateReady = false;
 let lastUpdateError: string | null = null;
-/** Cached feed result — survives events that fired before the renderer mounted. */
+/** Cached feed result - survives events that fired before the renderer mounted. */
 let updateAvailable = false;
 let lastAvailableVersion: string | null = null;
 let checkInFlight: Promise<{
@@ -167,7 +167,7 @@ export function getUpdaterSnapshot() {
 }
 
 /**
- * Single-flight update check — used by IPC, launch modal, and the background timer.
+ * Single-flight update check - used by IPC, launch modal, and the background timer.
  * Never call `autoUpdater.checkForUpdates()` elsewhere or checks will race.
  */
 export async function runUpdateCheck() {

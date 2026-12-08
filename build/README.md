@@ -20,7 +20,7 @@ npm run icons:generate
 
 | Output | From | Notes |
 |--------|------|--------|
-| `build/icon.png` | App master | **Transparent** 1024 — Start Menu / electron-builder |
+| `build/icon.png` | App master | **Transparent** 1024 - Start Menu / electron-builder |
 | `build/icon.ico` / `icon.icns` | Transparent PNG | HERMITE multi-size; no navy plate |
 | `build/installerSidebar.bmp` | App master | **164×314 24-bit BMP** (NSIS requires BMP, not PNG) |
 | `build/uninstallerSidebar.bmp` | same | |
@@ -31,9 +31,9 @@ npm run icons:generate
 
 ## Rules (from PDF-ERP + Windows shell)
 
-1. **App icon ≠ tray icon** — two designs.  
-2. **No navy plate** on the Start Menu / `.exe` icon — use the transparent master.  
-3. **NSIS sidebar must be `.bmp` 164×314** — PNG sidebars show blank on the installer.  
+1. **App icon ≠ tray icon** - two designs.  
+2. **No navy plate** on the Start Menu / `.exe` icon - use the transparent master.  
+3. **NSIS sidebar must be `.bmp` 164×314** - PNG sidebars show blank on the installer.  
 4. **Mac tray** = black template + optical padding.  
 5. Judge tray art at **real menu-bar / tray size**, not zoomed to 512px.
 

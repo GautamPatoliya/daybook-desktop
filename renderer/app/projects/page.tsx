@@ -197,7 +197,7 @@ export default function ProjectsPage() {
               {query.trim()
                 ? 'Try a different name or note.'
                 : showArchived
-                  ? 'Archive a project when that stream is done — you can restore it later.'
+                  ? 'Archive a project when that stream is done - you can restore it later.'
                   : 'Create a project to group tasks by client, team, or work stream.'}
             </p>
             {!showArchived && !query.trim() ? (

@@ -181,7 +181,7 @@ export function TaskDetailsEditor({
         <span aria-hidden>A</span>
         <input
           type="color"
-          value={editor.getAttributes('textStyle').color || '#e8ecf4'}
+          value={editor.getAttributes('textStyle').color || '#3b82f6'}
           onChange={(e) => editor.chain().focus().setColor(e.target.value).run()}
         />
       </label>
@@ -288,7 +288,7 @@ export function TaskDetailsEditor({
           onClick={() => setExpanded(true)}
         >
           <Icon icon={I.expand} width={16} />
-          <span>Editing in expanded view — click to reopen</span>
+          <span>Editing in expanded view - click to reopen</span>
         </button>
       )}
       {dialog}

@@ -1,7 +1,7 @@
 /**
  * Time-boxed “New” badges for shipped UI surfaces.
  * Clock starts on first eligible launch (persisted in settings), then auto-hides after ttlDays.
- * Add entries here when introducing a highlight — do not hardcode one-off UI timers in pages.
+ * Add entries here when introducing a highlight - do not hardcode one-off UI timers in pages.
  */
 
 export type FeatureHighlightId = 'settings-email-tab' | 'settings-projects-tab';
