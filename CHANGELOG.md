@@ -2,6 +2,11 @@
 
 All notable changes to Daybook will be documented in this file.
 
+## 1.3.1 - 2026-12-10
+
+### Fixes
+* Bug fixes.
+
 ## 1.3.0 - 2026-12-10
 
 ### What's new

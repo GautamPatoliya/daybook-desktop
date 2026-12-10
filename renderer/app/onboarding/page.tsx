@@ -38,16 +38,8 @@ export default function OnboardingPage() {
     });
   }, [router]);
 
-  if (!settings) {
-    return (
-      <div className="onboarding-shell">
-        <div className="onboarding-loading">
-          <SpideyLoader label="Initializing your workspace…" />
-        </div>
-      </div>
-    );
-  }
-
+  // Keep this above the loading return. Calling it only after settings arrive
+  // adds a hook on the next render, which React rejects with error #310.
   const recipientSuggestions = useMemo(
     () =>
       settings
@@ -59,6 +51,16 @@ export default function OnboardingPage() {
         : [],
     [settings],
   );
+
+  if (!settings) {
+    return (
+      <div className="onboarding-shell">
+        <div className="onboarding-loading">
+          <SpideyLoader label="Initializing your workspace…" />
+        </div>
+      </div>
+    );
+  }
 
   async function finish() {
     setBusy(true);

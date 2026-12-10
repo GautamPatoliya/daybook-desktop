@@ -7,6 +7,7 @@ import {
   dialog,
   nativeImage,
   powerMonitor,
+  session,
 } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -67,6 +68,21 @@ if (!gotSingleInstanceLock) {
 
 // Keep Chromium defaults for background throttling (better for low-end PCs).
 // Avoid aggressive disableHardwareAcceleration - it helps some GPUs and hurts others.
+
+/** Drop cached UI files once per app version so an update cannot keep serving the previous build's flight payloads. */
+async function refreshUiCacheAfterUpdate() {
+  const stampPath = path.join(app.getPath('userData'), 'ui-cache-version');
+  const version = app.getVersion();
+  let stamped = '';
+  try {
+    stamped = fs.readFileSync(stampPath, 'utf8').trim();
+  } catch {
+    stamped = '';
+  }
+  if (stamped === version) return;
+  await session.defaultSession.clearCache();
+  fs.writeFileSync(stampPath, version, 'utf8');
+}
 
 function getDataRoot(): DataRoot {
   const root = new DataRoot(path.join(app.getPath('userData')));
@@ -589,6 +605,7 @@ if (gotSingleInstanceLock) {
   app.whenReady().then(async () => {
     Menu.setApplicationMenu(null);
     dataRoot = getDataRoot();
+    await refreshUiCacheAfterUpdate();
     const settings = readSettings(dataRoot);
     applyAutostart(settings.autostart);
 
