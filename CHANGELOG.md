@@ -2,6 +2,25 @@
 
 All notable changes to Daybook will be documented in this file.
 
+## 1.3.0 - 2026-12-10
+
+### What's new
+* **Theme Editor** - Make Daybook your own. Settings → Appearance → **New custom theme** opens a full-screen editor with a live preview of the board, buttons, cards and charts. Nothing changes for good until you **Save**; **Discard** puts it all back.
+* **Curated looks** - Start from eight ready-made looks: Professional, Focus Paper, Midnight Terminal, Dr. Doom, Barbie Pink, Matcha Latte, Aura Lilac and High Contrast. Each sets colours, fonts, wallpaper, top bar and cards together; click it again to undo.
+* **Colours that stay readable** - Pick one base colour (or a quick palette) and **Generate from base** builds the full set for light and dark. Fine-tune any colour by name: background, cards, text, buttons, borders, danger, and the five chart colours.
+* **Wallpapers** - Eleven built-in backdrops, or upload your own photo (PNG, JPG, WebP, even animated GIF). Set how visible and how soft (blurred) it is. Your uploads stay in a wallpaper library you can reuse across themes.
+* **Fonts** - Choose body and heading fonts from eleven bundled faces (DM Sans, Inter, Plus Jakarta, Space Grotesk, Source Serif 4, Fraunces, JetBrains Mono, VT323 and more). All work offline.
+* **Shape, cards and top bar** - Corners from Sharp to Soft; cards Normal, Translucent or Apple Glass; top bar Solid, Frosted or Transparent. Menus and pop-ups stay solid so text is always readable.
+* **Manage your themes** - Rename, duplicate or delete custom themes, and copy a theme as CSS or JSON to share. Default and Spider-Verse stay as they are, locked.
+* **Light / dark switch in the top bar** - Light, Dark or System, one click from any screen (Spider-Verse stays dark).
+* **Apps** - A new Apps page lists companion apps made for Daybook users. First up: **Stickies**, paper reminders that land on your desktop. Download for Mac or Windows; each app installs, updates and uninstalls on its own.
+
+### Improvements
+* **Local AI** - Cleaner engine and model screen: clear install status, sizes and progress.
+* **Tray** - The tray menu shows what you're working on and updates faster, with fewer disk reads.
+* **Notifications** - One consistent toast style across the Board, Projects, Analytics, Settings and Updates.
+* **Polish** - Refined Projects, Analytics and Updates screens, and Spider-Verse touch-ups.
+
 ## 1.2.2 - 2026-10-08
 
 ### Fixes

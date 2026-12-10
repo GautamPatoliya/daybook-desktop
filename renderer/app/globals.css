@@ -8602,3 +8602,33 @@ html[data-cardstyle='glass'] .toast {
   .te-toolbar-actions { margin-left: 0; }
   .te-theme-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- Apps: companion app catalog (links only; each app installs on its own) ---------- */
+.apps-page { display: flex; flex-direction: column; gap: 1.1rem; }
+.apps-list { display: flex; flex-direction: column; gap: 0.9rem; max-width: 980px; }
+.apps-card { --card-accent: #f2c94c; margin: 0; padding: 1.25rem 1.35rem; }
+.apps-card:hover:not(.card--overlay) { transform: none; }
+.apps-card-main { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 1.15rem; align-items: start; }
+.apps-icon { width: 72px; height: 72px; border-radius: 16px; object-fit: contain; }
+.apps-title { display: flex; align-items: baseline; gap: 0.6rem; }
+.apps-title h2 { margin: 0; font-family: var(--font-display); font-size: 1.3rem; letter-spacing: -0.02em; color: var(--text); }
+.apps-ver { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); padding: 0.1rem 0.45rem; border-radius: 999px; border: 1px solid var(--border); }
+.apps-tagline { margin: 0.2rem 0 0.55rem; font-size: 0.92rem; font-weight: 600; color: var(--text-secondary); }
+.apps-desc { margin: 0; max-width: 34rem; font-size: 0.86rem; line-height: 1.55; color: var(--text-muted); }
+.apps-points { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid; gap: 0.35rem; }
+.apps-points li { display: flex; align-items: center; gap: 0.45rem; font-size: 0.84rem; color: var(--text-secondary); }
+.apps-points li svg { color: var(--accent); flex-shrink: 0; }
+.apps-actions { display: flex; flex-direction: column; align-items: stretch; gap: 0.35rem; min-width: 200px; }
+.apps-alt { font-size: 0.82rem; color: var(--text-muted); }
+.apps-alt:hover { color: var(--text); }
+.apps-mac { margin-top: 1.1rem; padding: 0.85rem 1rem; border-radius: var(--radius-sm); background: var(--surface-subtle, var(--bg-hover)); border: 1px solid var(--border); }
+.apps-mac p { margin: 0; font-size: 0.82rem; line-height: 1.5; color: var(--text-secondary); }
+.apps-mac strong { color: var(--text); }
+.apps-cmd { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.6rem; padding: 0.4rem 0.4rem 0.4rem 0.75rem; border-radius: var(--radius-sm); background: var(--bg-input, var(--bg-raised)); border: 1px solid var(--border); }
+.apps-cmd code { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; color: var(--text); overflow-wrap: anywhere; user-select: all; }
+.apps-cmd .btn { flex-shrink: 0; padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+@media (max-width: 760px) {
+  .apps-card-main { grid-template-columns: 56px minmax(0, 1fr); }
+  .apps-icon { width: 56px; height: 56px; }
+  .apps-actions { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; min-width: 0; }
+}

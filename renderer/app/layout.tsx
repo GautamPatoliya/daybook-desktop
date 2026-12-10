@@ -25,6 +25,7 @@ const LINKS = [
   { href: '/projects/', label: 'Projects', icon: I.projects },
   { href: '/analytics/', label: 'Analytics', icon: I.chart },
   { href: '/models/', label: 'Local AI', icon: I.cpu },
+  { href: '/apps/', label: 'Apps', icon: I.logo },
   { href: '/settings/', label: 'Settings', icon: I.settings },
   { href: '/updates/', label: 'Updates', icon: I.refresh },
 ];
